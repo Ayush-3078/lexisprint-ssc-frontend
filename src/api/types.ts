@@ -92,6 +92,168 @@ export interface ReviewSubmitResponse {
   streak: StreakStats;
 }
 
+export type QuizMode =
+  | "mixed"
+  | "synonyms"
+  | "antonyms"
+  | "idioms"
+  | "bookmarked"
+  | "leeches"
+  | "weak";
+
+export interface QuizPreset {
+  code: string;
+  name: string;
+  description: string;
+  question_count: number;
+  positive_mark: number;
+  negative_mark: number;
+  seconds_per_question: number;
+  allowed_item_types: string[];
+}
+
+export interface QuizQuestionInProgress {
+  id: number;
+  position: number;
+  question_type: "find_synonym" | "find_antonym" | "idiom_meaning";
+  prompt: string;
+  options: string[];
+  selected_index: number | null;
+  time_spent_ms: number;
+}
+
+export interface QuizSessionInProgress {
+  id: number;
+  preset_code: string;
+  preset_name: string;
+  mode: QuizMode;
+  status: "in_progress";
+  question_count: number;
+  positive_mark: number;
+  negative_mark: number;
+  seconds_per_question: number;
+  started_at: string;
+  deadline_at: string;
+  server_time: string;
+  questions: QuizQuestionInProgress[];
+}
+
+export interface QuizQuestionReview {
+  id: number;
+  position: number;
+  item_id: number;
+  headword: string;
+  question_type: "find_synonym" | "find_antonym" | "idiom_meaning";
+  prompt: string;
+  options: string[];
+  correct_index: number;
+  selected_index: number | null;
+  is_correct: boolean | null;
+  time_spent_ms: number;
+  explanation: string;
+  distractor_notes: Record<string, string>;
+}
+
+export interface QuizSessionSummary {
+  id: number;
+  preset_code: string;
+  preset_name: string;
+  mode: QuizMode;
+  status: "submitted" | "expired";
+  question_count: number;
+  positive_mark: number;
+  negative_mark: number;
+  seconds_per_question: number;
+  score: number;
+  max_score: number;
+  correct_count: number;
+  wrong_count: number;
+  skipped_count: number;
+  accuracy: number;
+  total_time_ms: number;
+  requeued_count: number;
+  started_at: string;
+  deadline_at: string;
+  finished_at: string | null;
+}
+
+export interface QuizSessionResult extends QuizSessionSummary {
+  server_time: string;
+  questions: QuizQuestionReview[];
+}
+
+export interface QuizHistoryResponse {
+  count: number;
+  page: number;
+  page_size: number;
+  results: QuizSessionSummary[];
+}
+
+export interface VocabUserProgress {
+  is_bookmarked: boolean;
+  is_leech: boolean;
+  state: number;
+  state_label: string;
+  due: string;
+  last_review: string | null;
+  reps: number;
+  lapses: number;
+}
+
+export interface VocabLibraryItem {
+  id: number;
+  item_type: VocabItemType;
+  headword: string;
+  slug: string;
+  phonetic: string;
+  part_of_speech: string;
+  meaning: string;
+  hindi_gloss: string;
+  synonyms: string[];
+  antonyms: string[];
+  example_sentence: string;
+  mnemonic: string;
+  difficulty: number;
+  pyq_tags: PyqTag[];
+  user_progress: VocabUserProgress | null;
+}
+
+export interface VocabLibraryResponse {
+  count: number;
+  page: number;
+  page_size: number;
+  results: VocabLibraryItem[];
+}
+
+export interface VocabItemDetail extends VocabLibraryItem {
+  related_items: Array<{
+    id: number;
+    item_type: VocabItemType;
+    headword: string;
+    meaning: string;
+  }>;
+}
+
+export interface LeechItem {
+  item_id: number;
+  item_type: VocabItemType;
+  headword: string;
+  meaning: string;
+  hindi_gloss: string;
+  lapses: number;
+  reps: number;
+  state: number;
+  state_label: string;
+  due: string;
+  last_review: string | null;
+  is_bookmarked: boolean;
+}
+
+export interface LeechListResponse {
+  count: number;
+  results: LeechItem[];
+}
+
 export interface HealthStatus {
   status: "ok" | "error";
   db: "up" | "down";

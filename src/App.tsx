@@ -6,7 +6,14 @@ import { DevStatusBadge } from "./components/DevStatusBadge";
 import { LoginPage } from "./features/auth/LoginPage";
 import { RegisterPage } from "./features/auth/RegisterPage";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
+import { LeechesPage } from "./features/leeches/LeechesPage";
+import { LibraryDetailPage } from "./features/library/LibraryDetailPage";
+import { LibraryPage } from "./features/library/LibraryPage";
 import { OnboardingPage } from "./features/onboarding/OnboardingPage";
+import { QuizHistoryPage } from "./features/quiz/QuizHistoryPage";
+import { QuizResultPage } from "./features/quiz/QuizResultPage";
+import { QuizSetupPage } from "./features/quiz/QuizSetupPage";
+import { QuizTakePage } from "./features/quiz/QuizTakePage";
 import { StudyPage } from "./features/study/StudyPage";
 import { AUTH_ME_QUERY_KEY, createAppQueryClient } from "./lib/queryClient";
 import { NotFoundPage } from "./routes/NotFoundPage";
@@ -34,6 +41,13 @@ export function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/study" element={<StudyPage />} />
+        <Route path="/quiz" element={<QuizSetupPage />} />
+        <Route path="/quiz/history" element={<QuizHistoryPage />} />
+        <Route path="/quiz/:id" element={<QuizTakePage />} />
+        <Route path="/quiz/:id/result" element={<QuizResultPage />} />
+        <Route path="/library" element={<LibraryPage />} />
+        <Route path="/library/:id" element={<LibraryDetailPage />} />
+        <Route path="/leeches" element={<LeechesPage />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />

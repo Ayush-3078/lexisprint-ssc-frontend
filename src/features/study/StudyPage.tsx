@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { ApiError } from "../../api/client";
 import {
   fetchStudyQueue,
@@ -36,6 +36,10 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 export function StudyPage() {
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
+  const rawMode = searchParams.get("mode");
+  const studyMode = rawMode === "leech" || rawMode === "bookmarked" ? rawMode : undefined;
+
   const [state, dispatch] = useReducer(studySessionReducer, INITIAL_SESSION_STATE);
   const [sessionSeed, setSessionSeed] = useState(0);
   const [bookmarkError, setBookmarkError] = useState<string | null>(null);
@@ -62,7 +66,7 @@ export function StudyPage() {
     let cancelled = false;
     async function loadQueue() {
       try {
-        const data = await fetchStudyQueue(50);
+        const data = await fetchStudyQueue(50, studyMode);
         if (!cancelled) {
           dispatch({ type: "INIT_SUCCESS", payload: data });
         }
@@ -78,7 +82,7 @@ export function StudyPage() {
     return () => {
       cancelled = true;
     };
-  }, [sessionSeed]);
+  }, [sessionSeed, studyMode]);
 
   const currentCard = state.queue[0] ?? null;
 
@@ -337,6 +341,11 @@ export function StudyPage() {
                   ← Dashboard
                 </Button>
               </Link>
+            )}
+            {studyMode && (
+              <span className="rounded-md bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                {studyMode === "leech" ? "Leech Rehab" : "Bookmarks"}
+              </span>
             )}
           </div>
 

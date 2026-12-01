@@ -2,12 +2,20 @@ import { apiFetch } from "./client";
 import type {
   AuthPayload,
   HealthStatus,
+  LeechListResponse,
   Preferences,
+  QuizHistoryResponse,
+  QuizMode,
+  QuizPreset,
+  QuizSessionInProgress,
+  QuizSessionResult,
   ReviewRating,
   ReviewSubmitResponse,
   StudyQueueResponse,
   StudySummary,
   TargetExam,
+  VocabItemDetail,
+  VocabLibraryResponse,
 } from "./types";
 
 export function fetchHealth(): Promise<HealthStatus> {
@@ -72,8 +80,104 @@ export function fetchStudySummary(): Promise<StudySummary> {
   return apiFetch<StudySummary>("/api/study/summary/");
 }
 
-export function fetchStudyQueue(limit = 50): Promise<StudyQueueResponse> {
-  return apiFetch<StudyQueueResponse>(`/api/study/queue/?limit=${limit}`);
+export function fetchStudyQueue(
+  limit = 50,
+  mode?: "leech" | "bookmarked",
+): Promise<StudyQueueResponse> {
+  const params = new URLSearchParams({ limit: String(limit) });
+  if (mode) {
+    params.set("mode", mode);
+  }
+  return apiFetch<StudyQueueResponse>(`/api/study/queue/?${params.toString()}`);
+}
+
+export function fetchLeeches(): Promise<LeechListResponse> {
+  return apiFetch<LeechListResponse>("/api/study/leeches/");
+}
+
+export function fetchQuizPresets(): Promise<{ presets: QuizPreset[] }> {
+  return apiFetch<{ presets: QuizPreset[] }>("/api/quiz/presets/");
+}
+
+export function startQuiz(payload: {
+  preset_code: string;
+  mode: QuizMode;
+  question_count?: number;
+  seconds_per_question?: number;
+}): Promise<QuizSessionInProgress> {
+  return apiFetch<QuizSessionInProgress>("/api/quiz/start/", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function fetchQuizSession(
+  quizId: number | string,
+): Promise<QuizSessionInProgress | QuizSessionResult> {
+  return apiFetch<QuizSessionInProgress | QuizSessionResult>(`/api/quiz/${quizId}/`);
+}
+
+export function saveQuizAnswer(
+  quizId: number | string,
+  payload: {
+    question_id: number;
+    selected_index: number | null;
+    time_spent_ms: number;
+  },
+): Promise<{
+  question_id: number;
+  selected_index: number | null;
+  time_spent_ms: number;
+  server_time: string;
+}> {
+  return apiFetch(`/api/quiz/${quizId}/answer/`, {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function submitQuiz(quizId: number | string): Promise<QuizSessionResult> {
+  return apiFetch<QuizSessionResult>(`/api/quiz/${quizId}/submit/`, {
+    method: "POST",
+  });
+}
+
+export function fetchQuizHistory(page = 1): Promise<QuizHistoryResponse> {
+  return apiFetch<QuizHistoryResponse>(`/api/quiz/history/?page=${page}`);
+}
+
+export interface VocabSearchParams {
+  q?: string;
+  type?: string;
+  difficulty?: string;
+  bookmarked?: boolean;
+  leech?: boolean;
+  pyq?: string;
+  page?: number;
+  page_size?: number;
+}
+
+export function fetchVocabItems(
+  params: VocabSearchParams,
+  signal?: AbortSignal,
+): Promise<VocabLibraryResponse> {
+  const qs = new URLSearchParams();
+  if (params.q) qs.set("q", params.q);
+  if (params.type && params.type !== "all") qs.set("type", params.type);
+  if (params.difficulty && params.difficulty !== "all") qs.set("difficulty", params.difficulty);
+  if (params.bookmarked) qs.set("bookmarked", "true");
+  if (params.leech) qs.set("leech", "true");
+  if (params.pyq) qs.set("pyq", params.pyq);
+  if (params.page) qs.set("page", String(params.page));
+  if (params.page_size) qs.set("page_size", String(params.page_size));
+  const query = qs.toString();
+  return apiFetch<VocabLibraryResponse>(`/api/vocab/items/${query ? `?${query}` : ""}`, {
+    signal,
+  });
+}
+
+export function fetchVocabItemDetail(itemId: number | string): Promise<VocabItemDetail> {
+  return apiFetch<VocabItemDetail>(`/api/vocab/items/${itemId}/`);
 }
 
 export function submitStudyReview(payload: {
