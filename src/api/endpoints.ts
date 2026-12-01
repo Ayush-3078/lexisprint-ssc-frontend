@@ -3,6 +3,9 @@ import type {
   AuthPayload,
   HealthStatus,
   Preferences,
+  ReviewRating,
+  ReviewSubmitResponse,
+  StudyQueueResponse,
   StudySummary,
   TargetExam,
 } from "./types";
@@ -67,4 +70,28 @@ export function updatePreferences(
 
 export function fetchStudySummary(): Promise<StudySummary> {
   return apiFetch<StudySummary>("/api/study/summary/");
+}
+
+export function fetchStudyQueue(limit = 50): Promise<StudyQueueResponse> {
+  return apiFetch<StudyQueueResponse>(`/api/study/queue/?limit=${limit}`);
+}
+
+export function submitStudyReview(payload: {
+  item_id: number;
+  rating: ReviewRating;
+  reaction_ms: number;
+}): Promise<ReviewSubmitResponse> {
+  return apiFetch<ReviewSubmitResponse>("/api/study/review/", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function toggleStudyBookmark(
+  itemId: number,
+): Promise<{ item_id: number; is_bookmarked: boolean }> {
+  return apiFetch<{ item_id: number; is_bookmarked: boolean }>(
+    `/api/study/items/${itemId}/bookmark/`,
+    { method: "POST" },
+  );
 }

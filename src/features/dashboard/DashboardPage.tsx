@@ -139,13 +139,25 @@ export function DashboardPage() {
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                   Today&apos;s Active Recall Session
                 </h2>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                  {(summary?.due_count ?? 0) + (summary?.new_remaining_today ?? 0)} cards queued
-                  for spaced repetition.
-                </p>
+                {(summary?.due_count ?? 0) + (summary?.new_remaining_today ?? 0) > 0 ? (
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                    {(summary?.due_count ?? 0)} due and {(summary?.new_remaining_today ?? 0)} new
+                    cards queued for spaced repetition.
+                  </p>
+                ) : (
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                    Nothing left to study today — all due reviews and today&apos;s new-card cap
+                    are complete.
+                  </p>
+                )}
               </div>
-              <Button size="lg" onClick={() => navigate("/study")}>
-                Start Daily Session
+              <Button
+                size="lg"
+                disabled={(summary?.due_count ?? 0) + (summary?.new_remaining_today ?? 0) === 0}
+                onClick={() => navigate("/study")}
+              >
+                Start Daily Session ({summary?.due_count ?? 0} due ·{" "}
+                {summary?.new_remaining_today ?? 0} new)
               </Button>
             </Card>
           </>

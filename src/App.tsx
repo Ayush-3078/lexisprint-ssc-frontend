@@ -7,7 +7,7 @@ import { LoginPage } from "./features/auth/LoginPage";
 import { RegisterPage } from "./features/auth/RegisterPage";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { OnboardingPage } from "./features/onboarding/OnboardingPage";
-import { StudyPlaceholderPage } from "./features/study/StudyPlaceholderPage";
+import { StudyPage } from "./features/study/StudyPage";
 import { AUTH_ME_QUERY_KEY, createAppQueryClient } from "./lib/queryClient";
 import { NotFoundPage } from "./routes/NotFoundPage";
 import {
@@ -33,7 +33,7 @@ export function AppRoutes() {
 
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/study" element={<StudyPlaceholderPage />} />
+        <Route path="/study" element={<StudyPage />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
