@@ -41,8 +41,8 @@ export function QuizHistoryPage() {
           <ErrorMessage error={historyQuery.error} />
         ) : !data || data.results.length === 0 ? (
           <Card className="py-10 text-center">
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              No quiz attempts yet. Start your first timed SSC quiz!
+            <p className="text-sm text-[var(--text-muted)]">
+              No quiz attempts yet. Start your first timed quiz!
             </p>
           </Card>
         ) : (

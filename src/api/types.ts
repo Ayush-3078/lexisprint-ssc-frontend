@@ -25,6 +25,8 @@ export interface StreakStats {
   current: number;
   longest: number;
   last_study_date: string | null;
+  freezes?: number;
+  freeze_used_on?: string | null;
 }
 
 export interface AuthPayload {
@@ -339,11 +341,29 @@ export interface AnalyticsImportResponse {
 
 export type PracticeTrack = "synonyms" | "antonyms" | "ows" | "idioms";
 
+export type PracticeTrackFilter = PracticeTrack | "daily";
+
+export interface WordList {
+  id: number;
+  name: string;
+  description: string;
+  item_count: number;
+  item_ids: number[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WordListResponse {
+  results: WordList[];
+}
+
 export type PracticeQuestionType =
   | "find_synonym"
   | "find_antonym"
   | "ows_word"
-  | "idiom_meaning";
+  | "idiom_meaning"
+  | "fill_blank"
+  | "odd_one_out";
 
 export interface LevelInfo {
   level: number;

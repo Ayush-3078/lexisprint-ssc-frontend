@@ -261,8 +261,16 @@ export function HomePage() {
 
                   <div className="flex flex-wrap items-center gap-3">
                     <Link
-                      to={continueHref}
+                      to="/practice/daily"
                       className="btn-chunky inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-[var(--accent-saffron)] px-6 py-3 text-base font-bold text-[var(--text-on-saffron)] hover:bg-[var(--accent-saffron-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-saffron)]"
+                    >
+                      <span aria-hidden="true">✨</span>
+                      <span>Start Daily Mix (5 min)</span>
+                    </Link>
+
+                    <Link
+                      to={continueHref}
+                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-saffron)]"
                     >
                       <span aria-hidden="true">⚡</span>
                       <span>{continueLabel}</span>
@@ -294,9 +302,21 @@ export function HomePage() {
                         </p>
                       </div>
                     </div>
-                    <span className="font-mono text-xs font-semibold text-[var(--text-muted)]">
-                      Last 7 days
-                    </span>
+                    <div className="flex flex-col items-end gap-1">
+                      <span
+                        className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[var(--accent-violet-text)]"
+                        title="Earn 1 Streak Freeze at every 7-day streak (max 3). Protects your streak if you miss 1 day."
+                      >
+                        <span aria-hidden="true">❄️</span>
+                        <span>
+                          {home.streak.freezes ?? 0} freeze
+                          {(home.streak.freezes ?? 0) === 1 ? "" : "s"}
+                        </span>
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-[var(--text-muted)]">
+                        Last 7 days
+                      </span>
+                    </div>
                   </div>
 
                   <div
@@ -353,7 +373,7 @@ export function HomePage() {
                     Practice Arena Tracks
                   </h2>
                   <p className="text-sm text-[var(--text-muted)]">
-                    Pick a focused SSC track to sprint through endless practice and clear mistakes.
+                    Pick a track to practice synonyms, antonyms, idioms, or one-word meanings at your own pace.
                   </p>
                 </div>
                 <Link
@@ -545,7 +565,7 @@ export function HomePage() {
                   Keep going
                 </h2>
                 <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                  Classic exam drills & tools
+                  More ways to sharpen your vocabulary
                 </p>
                 <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
                   <Link
@@ -562,7 +582,7 @@ export function HomePage() {
                     className="flex min-h-[52px] items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-3.5 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent-saffron)]"
                   >
                     <span>Timed Quiz</span>
-                    <span className="text-xs text-[var(--text-muted)]">SSC preset</span>
+                    <span className="text-xs text-[var(--text-muted)]">Quick check</span>
                   </Link>
                   <Link
                     to="/library"

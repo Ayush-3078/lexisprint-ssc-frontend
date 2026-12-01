@@ -47,10 +47,10 @@ export function LoginPage() {
         <div className="flex flex-col items-center text-center">
           <SparkMascot mood="idle" size={58} />
           <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-            LexiSprint SSC
+            LexiSprint
           </h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Active-recall vocabulary &amp; idioms training for SSC CGL
+            Active-recall vocabulary, synonyms, antonyms &amp; everyday idioms
           </p>
         </div>
 

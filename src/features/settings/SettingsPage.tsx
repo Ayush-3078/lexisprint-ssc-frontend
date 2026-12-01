@@ -200,7 +200,7 @@ export function SettingsPage() {
                 htmlFor="settings-target-exam"
                 className="block text-sm font-medium text-[var(--text-primary)]"
               >
-                Target exam
+                Learning focus
               </label>
               <select
                 id="settings-target-exam"
@@ -208,9 +208,9 @@ export function SettingsPage() {
                 onChange={(e) => setTargetExam(e.target.value as TargetExam)}
                 className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--accent-saffron)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-saffron)]/30"
               >
-                <option value="tier1">SSC CGL Tier 1</option>
-                <option value="tier2">SSC CGL Tier 2</option>
-                <option value="both">Both Tier 1 &amp; Tier 2</option>
+                <option value="tier1">Synonyms &amp; Everyday Fluency</option>
+                <option value="tier2">Nuance &amp; Confusing Opposites</option>
+                <option value="both">All-Round Word Mastery</option>
               </select>
             </div>
 

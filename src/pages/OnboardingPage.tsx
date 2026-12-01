@@ -12,25 +12,25 @@ import {
   setStoredDisplayName,
 } from "../features/practice/trackMeta";
 
-const TARGET_OPTIONS: Array<{
+const FOCUS_OPTIONS: Array<{
   value: TargetExam;
   title: string;
   description: string;
 }> = [
   {
     value: "tier1",
-    title: "SSC CGL Tier 1",
-    description: "25 questions · +2 / -0.5 scoring · high-frequency core vocab.",
+    title: "Synonyms & Everyday Fluency",
+    description: "Core words, plain-English meanings, and smooth daily usage.",
   },
   {
     value: "tier2",
-    title: "SSC CGL Tier 2",
-    description: "+3 / -1 scoring · deeper distractors, OWS, and subtle idioms.",
+    title: "Nuance & Confusing Opposites",
+    description: "Sharper antonyms, one-word precision, and trickier idioms.",
   },
   {
     value: "both",
-    title: "Both Tiers",
-    description: "Balanced mix covering Tier 1 speed and Tier 2 precision.",
+    title: "All-Round Word Mastery",
+    description: "Balanced mix of synonyms, antonyms, idioms, and one-word phrases.",
   },
 ];
 
@@ -84,10 +84,10 @@ export function OnboardingPage() {
               Quick setup
             </p>
             <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-              Personalise your SSC sprint
+              Personalise your daily habit
             </h1>
             <p className="mt-1 text-sm text-[var(--text-muted)]">
-              Set your name, exam track, and daily XP habit. You can adjust anytime in Settings.
+              Set your name, learning focus, and daily XP habit. You can adjust anytime in Settings.
             </p>
           </div>
         </div>
@@ -104,10 +104,10 @@ export function OnboardingPage() {
 
           <fieldset className="space-y-2.5">
             <legend className="text-sm font-semibold text-[var(--text-primary)]">
-              Target SSC Exam
+              What would you like to focus on?
             </legend>
             <div className="grid gap-3 sm:grid-cols-3">
-              {TARGET_OPTIONS.map((opt) => {
+              {FOCUS_OPTIONS.map((opt) => {
                 const selected = targetExam === opt.value;
                 return (
                   <label

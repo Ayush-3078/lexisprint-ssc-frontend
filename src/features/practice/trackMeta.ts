@@ -1,7 +1,7 @@
-import type { PracticeTrack, VocabItemType } from "../../api/types";
+import type { PracticeTrack, PracticeTrackFilter, VocabItemType } from "../../api/types";
 
 export interface TrackStyleMeta {
-  track: PracticeTrack;
+  track: PracticeTrackFilter;
   label: string;
   shortLabel: string;
   icon: string;
@@ -10,6 +10,17 @@ export interface TrackStyleMeta {
   accentText: string;
   accentSoft: string;
 }
+
+export const DAILY_MIX_META: TrackStyleMeta = {
+  track: "daily",
+  label: "Daily Mix",
+  shortLabel: "Daily Mix",
+  icon: "✨",
+  tagline: "Mistake recovery, due reviews & fresh words across tracks",
+  accentColor: "var(--accent-saffron)",
+  accentText: "var(--accent-saffron-text)",
+  accentSoft: "var(--accent-saffron-soft)",
+};
 
 export const TRACK_META: Record<PracticeTrack, TrackStyleMeta> = {
   synonyms: {
@@ -58,6 +69,15 @@ export const TRACK_ORDER: PracticeTrack[] = ["synonyms", "antonyms", "ows", "idi
 
 export function isPracticeTrack(value: string | undefined): value is PracticeTrack {
   return value === "synonyms" || value === "antonyms" || value === "ows" || value === "idioms";
+}
+
+export function isPracticeTrackFilter(value: string | undefined): value is PracticeTrackFilter {
+  return value === "daily" || isPracticeTrack(value);
+}
+
+export function getTrackMeta(track: PracticeTrackFilter): TrackStyleMeta {
+  if (track === "daily") return DAILY_MIX_META;
+  return TRACK_META[track];
 }
 
 export function trackFromItemType(itemType: VocabItemType): PracticeTrack {
@@ -126,6 +146,6 @@ export function resolveDisplayName(
 export const DAILY_XP_PRESETS = [
   { xp: 30, label: "Casual", hint: "5–7 quick rounds" },
   { xp: 50, label: "Regular", hint: "Balanced daily habit" },
-  { xp: 100, label: "Serious", hint: "Focused SSC prep" },
-  { xp: 150, label: "Insane", hint: "Exam-sprint intensity" },
+  { xp: 100, label: "Serious", hint: "Focused daily building" },
+  { xp: 150, label: "Intense", hint: "High-speed word sprint" },
 ] as const;

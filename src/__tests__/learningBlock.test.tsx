@@ -1,15 +1,57 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LearningBlock } from "../features/practice/LearningBlock";
 import { MeaningMap } from "../features/practice/MeaningMap";
+
+function renderInRouter(ui: React.ReactElement) {
+  return render(<MemoryRouter>{ui}</MemoryRouter>);
+}
 
 describe("MeaningMap and LearningBlock graceful rendering", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("renders MeaningMap cleanly across synonyms+antonyms, partial lists, OWS, and idioms", () => {
-    const { rerender } = render(
+  it("renders MeaningMap cleanly across synonyms+antonyms, partial lists, OWS, idioms, and interactive Word Peek", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({
+            count: 1,
+            page: 1,
+            page_size: 5,
+            results: [
+              {
+                id: 99,
+                item_type: "synonym",
+                headword: "Frank",
+                slug: "frank-synonym",
+                phonetic: "",
+                part_of_speech: "adjective",
+                meaning: "Open, honest, and direct in speech.",
+                simple_explanation: "Saying what you mean openly without hiding.",
+                hindi_gloss: "स्पष्टवादी",
+                synonyms: ["candid"],
+                antonyms: ["evasive"],
+                example_sentence: "She was frank about the timeline.",
+                example_sentences: [],
+                mnemonic: "",
+                usage_note: "",
+                emoji: "",
+                difficulty: 1,
+                pyq_tags: [],
+                user_progress: null,
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      ),
+    );
+
+    const view = renderInRouter(
       <MeaningMap
         headword="Candid"
         meaning="Honest and direct"
@@ -18,56 +60,72 @@ describe("MeaningMap and LearningBlock graceful rendering", () => {
         antonyms={["Devious", "Evasive"]}
       />,
     );
-    expect(screen.getByText("Same sense")).toBeInTheDocument();
-    expect(screen.getByText("Opposite")).toBeInTheDocument();
-    expect(screen.getByText("Frank")).toBeInTheDocument();
-    expect(screen.getByText("Devious")).toBeInTheDocument();
+    expect(screen.getAllByText("Synonyms (similar)").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Antonyms (opposite)").length).toBeGreaterThan(0);
+    expect(screen.getByText("SYNONYMS (SIMILAR)")).toBeInTheDocument();
+    expect(screen.getByText("ANTONYMS (OPPOSITE)")).toBeInTheDocument();
 
-    // Synonyms only -> no Opposite legend
-    rerender(
-      <MeaningMap
-        headword="Massive"
-        meaning="Very large"
-        track="synonyms"
-        synonyms={["Huge", "Gigantic"]}
-        antonyms={[]}
-      />,
+    // Clicking synonym pill triggers inline Word Peek
+    fireEvent.click(screen.getByRole("button", { name: "Frank" }));
+    await screen.findByText(/Saying what you mean openly without hiding\./i);
+    expect(screen.getByRole("link", { name: /Open full word card/i })).toHaveAttribute(
+      "href",
+      "/library/99",
     );
-    expect(screen.getByText("Same sense")).toBeInTheDocument();
-    expect(screen.queryByText("Opposite")).not.toBeInTheDocument();
 
-    // Antonyms only -> no Same sense legend
-    rerender(
-      <MeaningMap
-        headword="Hostile"
-        meaning="Unfriendly"
-        track="antonyms"
-        synonyms={[]}
-        antonyms={["Amiable", "Friendly"]}
-      />,
+    // Synonyms only -> no Antonyms header/legend
+    view.rerender(
+      <MemoryRouter>
+        <MeaningMap
+          headword="Massive"
+          meaning="Very large"
+          track="synonyms"
+          synonyms={["Huge", "Gigantic"]}
+          antonyms={[]}
+        />
+      </MemoryRouter>,
     );
-    expect(screen.queryByText("Same sense")).not.toBeInTheDocument();
-    expect(screen.getByText("Opposite")).toBeInTheDocument();
+    expect(screen.getAllByText("Synonyms (similar)").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Antonyms \(opposite\)/i)).not.toBeInTheDocument();
+
+    // Antonyms only -> no Synonyms header/legend
+    view.rerender(
+      <MemoryRouter>
+        <MeaningMap
+          headword="Hostile"
+          meaning="Unfriendly"
+          track="antonyms"
+          synonyms={[]}
+          antonyms={["Amiable", "Friendly"]}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText(/Synonyms \(similar\)/i)).not.toBeInTheDocument();
+    expect(screen.getAllByText("Antonyms (opposite)").length).toBeGreaterThan(0);
 
     // OWS
-    rerender(
-      <MeaningMap
-        headword="Philanthropist"
-        meaning="A lover of mankind"
-        track="ows"
-      />,
+    view.rerender(
+      <MemoryRouter>
+        <MeaningMap
+          headword="Philanthropist"
+          meaning="A lover of mankind"
+          track="ows"
+        />
+      </MemoryRouter>,
     );
     expect(screen.getByText("FULL PHRASE")).toBeInTheDocument();
     expect(screen.getByText("ONE WORD")).toBeInTheDocument();
 
     // Idioms
-    rerender(
-      <MeaningMap
-        headword="Spill the beans"
-        meaning="Reveal a secret"
-        track="idioms"
-        emoji="🫘"
-      />,
+    view.rerender(
+      <MemoryRouter>
+        <MeaningMap
+          headword="Spill the beans"
+          meaning="Reveal a secret"
+          track="idioms"
+          emoji="🫘"
+        />
+      </MemoryRouter>,
     );
     expect(screen.getByText("LITERAL PICTURE")).toBeInTheDocument();
     expect(screen.getByText("REAL MEANING")).toBeInTheDocument();
@@ -78,13 +136,12 @@ describe("MeaningMap and LearningBlock graceful rendering", () => {
     Object.assign(navigator, { clipboard: { writeText } });
 
     const originalSpeech = window.speechSynthesis;
-    // Remove speechSynthesis to verify Listen/Pronounce stays hidden
     Object.defineProperty(window, "speechSynthesis", {
       value: undefined,
       configurable: true,
     });
 
-    const { rerender } = render(
+    const view = renderInRouter(
       <LearningBlock
         headword="Erroneous"
         meaning="Wrong; incorrect"
@@ -111,7 +168,6 @@ describe("MeaningMap and LearningBlock graceful rendering", () => {
     fireEvent.click(screen.getByRole("button", { name: /Copy example 1/i }));
     expect(writeText).toHaveBeenCalledWith("An erroneous belief spread quickly.");
 
-    // Restore speechSynthesis + add SpeechSynthesisUtterance if needed
     Object.defineProperty(window, "speechSynthesis", {
       value: originalSpeech ?? { cancel: vi.fn(), speak: vi.fn() },
       configurable: true,
@@ -129,15 +185,17 @@ describe("MeaningMap and LearningBlock graceful rendering", () => {
       });
     }
 
-    rerender(
-      <LearningBlock
-        headword="Erroneous"
-        meaning="Wrong; incorrect"
-        simpleExplanation="Built on a mistake, like adding 2 + 2 to get 5."
-        mnemonic="Error -> Erroneous"
-        usageNote="Used in formal reports"
-        exampleSentences={[]}
-      />,
+    view.rerender(
+      <MemoryRouter>
+        <LearningBlock
+          headword="Erroneous"
+          meaning="Wrong; incorrect"
+          simpleExplanation="Built on a mistake, like adding 2 + 2 to get 5."
+          mnemonic="Error -> Erroneous"
+          usageNote="Used in formal reports"
+          exampleSentences={[]}
+        />
+      </MemoryRouter>,
     );
 
     expect(screen.getByText(/Built on a mistake/i)).toBeInTheDocument();

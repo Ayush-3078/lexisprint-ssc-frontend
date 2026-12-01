@@ -92,6 +92,16 @@ test.describe.serial("LexiSprint Practice Arena, Home & Responsive Visual E2E", 
       await expect(page.getByText(/Say it simply/i)).toBeVisible();
       await expect(page.getByText(/Meaning Map/i)).toBeVisible();
 
+      // Test interactive Meaning Map Word Peek on round 0
+      if (round === 0) {
+        const synChip = page.locator('button[title^="Peek meaning of "]').first();
+        if (await synChip.isVisible()) {
+          await synChip.click();
+          await expect(page.getByRole("button", { name: /Close word peek/i })).toBeVisible();
+          await page.getByRole("button", { name: /Close word peek/i }).click();
+        }
+      }
+
       if (await page.getByText(/Not quite/i).isVisible()) {
         sawWrongAnswer = true;
       }

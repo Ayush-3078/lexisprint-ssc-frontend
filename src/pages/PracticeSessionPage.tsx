@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ApiError } from "../api/client";
 import {
   fetchPracticeHome,
@@ -12,7 +12,7 @@ import {
 import type {
   PracticeAnswerResponse,
   PracticeQuestionPrompt,
-  PracticeTrack,
+  PracticeTrackFilter,
 } from "../api/types";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
@@ -20,9 +20,17 @@ import { Skeleton } from "../components/Skeleton";
 import { SparkMascot } from "../components/SparkMascot";
 import { FeedbackSheet } from "../features/practice/FeedbackSheet";
 import {
+  isSoundEnabled,
+  playCelebrationFanfare,
+  playCorrectChime,
+  playWrongThud,
+  setSoundEnabled,
+} from "../features/practice/soundEffects";
+import {
   TRACK_META,
   displayLevel,
-  isPracticeTrack,
+  getTrackMeta,
+  isPracticeTrackFilter,
   resolveIconEmoji,
 } from "../features/practice/trackMeta";
 
@@ -62,13 +70,18 @@ export function PracticeSessionPage({
   mistakesOnly = false,
 }: PracticeSessionPageProps) {
   const { track: rawTrack } = useParams<{ track: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const validTrack: PracticeTrack = isPracticeTrack(rawTrack)
+  const rawListParam = searchParams.get("list");
+  const listId =
+    rawListParam && /^\d+$/.test(rawListParam) ? Number(rawListParam) : null;
+
+  const validTrack: PracticeTrackFilter = isPracticeTrackFilter(rawTrack)
     ? rawTrack
     : "synonyms";
-  const trackMeta = TRACK_META[validTrack];
+  const trackMeta = getTrackMeta(validTrack);
 
   const tracksQuery = useQuery({
     queryKey: ["practice", "tracks"],
@@ -106,6 +119,7 @@ export function PracticeSessionPage({
 
   const [showFinishDialog, setShowFinishDialog] = useState(false);
   const [finished, setFinished] = useState(false);
+  const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
 
   const recentItemIdsRef = useRef<number[]>([]);
   const prefetchInFlightRef = useRef(false);
@@ -114,7 +128,10 @@ export function PracticeSessionPage({
   const sessionKeyRef = useRef(0);
 
   const currentQuestion = questions[currentIndex] ?? null;
-  const trackSummary = tracksQuery.data?.tracks.find((t) => t.track === validTrack);
+  const trackSummary =
+    validTrack === "daily"
+      ? undefined
+      : tracksQuery.data?.tracks.find((t) => t.track === validTrack);
   const dailyGoalXp = homeQuery.data?.daily_goal_xp ?? 50;
   const todayXp = latestTodayXp ?? homeQuery.data?.today_xp ?? 0;
 
@@ -136,6 +153,8 @@ export function PracticeSessionPage({
           count: 5,
           exclude_ids: recentItemIdsRef.current.slice(-10),
           mistakes_only: mistakesOnly,
+          variety: true,
+          ...(listId ? { list_id: listId } : {}),
         });
         if (sessionKeyRef.current !== mySession) return;
 
@@ -165,7 +184,7 @@ export function PracticeSessionPage({
         prefetchInFlightRef.current = false;
       }
     },
-    [validTrack, mistakesOnly],
+    [validTrack, mistakesOnly, listId],
   );
 
   // Start fresh when track or mode changes
@@ -239,17 +258,25 @@ export function PracticeSessionPage({
 
         if (res.correct) {
           setCorrectCount((c) => c + 1);
-          setCombo((prevCombo) => {
-            const nextCombo = prevCombo + 1;
-            setBestCombo((best) => Math.max(best, nextCombo));
-            return nextCombo;
-          });
+          const nextCombo = combo + 1;
+          setCombo(nextCombo);
+          setBestCombo((best) => Math.max(best, nextCombo));
+          if (soundOn) {
+            if (res.level_up || res.goal_just_reached) {
+              playCelebrationFanfare();
+            } else {
+              playCorrectChime(nextCombo);
+            }
+          }
           if (currentQuestion.in_mistake_bank && !res.in_mistake_bank_after) {
             setMistakesCleared((c) => c + 1);
           }
         } else {
           setCombo(0);
           setMistakesLogged((c) => c + 1);
+          if (soundOn) {
+            playWrongThud();
+          }
         }
       } catch (err) {
         setSubmitError(
@@ -262,7 +289,7 @@ export function PracticeSessionPage({
         submitLockRef.current = false;
       }
     },
-    [activeResult, combo, currentQuestion, finished],
+    [activeResult, combo, currentQuestion, finished, soundOn],
   );
 
   const invalidatePracticeCaches = useCallback(() => {
@@ -339,13 +366,13 @@ export function PracticeSessionPage({
     showFinishDialog,
   ]);
 
-  if (!isPracticeTrack(rawTrack)) {
+  if (!isPracticeTrackFilter(rawTrack)) {
     return (
       <main className="mx-auto max-w-xl px-4 py-16 text-center">
         <Card className="p-8">
           <h1 className="font-display text-2xl font-bold">Unknown practice track</h1>
           <p className="mt-2 text-sm text-[var(--text-muted)]">
-            Pick one of the four tracks in the Practice Arena.
+            Pick Daily Mix or one of the four tracks in the Practice Arena.
           </p>
           <Button className="mt-5" onClick={() => navigate("/practice")}>
             Back to Practice Arena
@@ -451,7 +478,11 @@ export function PracticeSessionPage({
                 Practice again
               </Button>
               <Link
-                to={`/practice/${validTrack}/mistakes`}
+                to={
+                  validTrack === "daily"
+                    ? "/practice/mistakes"
+                    : `/practice/${validTrack}/mistakes`
+                }
                 className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
               >
                 Review mistakes
@@ -501,6 +532,16 @@ export function PracticeSessionPage({
               <span aria-hidden="true">{trackMeta.icon}</span>
               <span>{trackMeta.shortLabel}</span>
             </span>
+            {listId !== null && (
+              <span className="rounded-full bg-[var(--accent-violet-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--accent-violet-text)]">
+                Custom List
+              </span>
+            )}
+            {validTrack === "daily" && currentQuestion && (
+              <span className="hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-muted)] sm:inline-flex">
+                {TRACK_META[currentQuestion.track].shortLabel}
+              </span>
+            )}
             {mistakesOnly && (
               <span className="rounded-full bg-[var(--accent-coral-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--accent-coral-text)]">
                 Mistakes Only
@@ -509,6 +550,20 @@ export function PracticeSessionPage({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !soundOn;
+                setSoundOn(next);
+                setSoundEnabled(next);
+              }}
+              aria-pressed={soundOn}
+              aria-label={soundOn ? "Mute practice sound effects" : "Enable practice sound effects"}
+              title={soundOn ? "Sound effects on" : "Sound effects muted"}
+              className="inline-flex min-h-[34px] items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-saffron)]"
+            >
+              {soundOn ? "🔊" : "🔇"}
+            </button>
             <span
               className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-xs font-bold tabular-nums transition-transform ${comboTierClass}`}
               title="Correct answer combo"
@@ -631,15 +686,38 @@ export function PracticeSessionPage({
                       color: trackMeta.accentText,
                     }}
                   >
-                    {resolveIconEmoji(currentQuestion.emoji, validTrack)}
+                    {resolveIconEmoji(currentQuestion.emoji, currentQuestion.track)}
                   </span>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                      {currentQuestion.question_type.replace(/_/g, " ")}
+                      {currentQuestion.question_type === "fill_blank"
+                        ? "Fill in the blank"
+                        : currentQuestion.question_type === "odd_one_out"
+                          ? "Odd one out"
+                          : currentQuestion.question_type.replace(/_/g, " ")}
                     </p>
-                    <h1 className="mt-0.5 font-display text-xl font-bold leading-snug text-[var(--text-primary)] sm:text-2xl">
-                      {currentQuestion.prompt}
-                    </h1>
+                    {currentQuestion.question_type === "fill_blank" &&
+                    currentQuestion.prompt.includes("_____") ? (
+                      <h1 className="mt-1 font-display text-xl font-bold leading-relaxed text-[var(--text-primary)] sm:text-2xl">
+                        {currentQuestion.prompt
+                          .replace(/^Complete the sentence:\s*/i, "")
+                          .split("_____")
+                          .map((part, idx, arr) => (
+                            <span key={idx}>
+                              {part}
+                              {idx < arr.length - 1 && (
+                                <span className="mx-1 inline-block rounded-lg border-b-2 border-[var(--accent-saffron)] bg-[var(--accent-saffron-soft)] px-2.5 py-0.5 font-mono text-base font-bold text-[var(--accent-saffron-text)]">
+                                  _____
+                                </span>
+                              )}
+                            </span>
+                          ))}
+                      </h1>
+                    ) : (
+                      <h1 className="mt-0.5 font-display text-xl font-bold leading-snug text-[var(--text-primary)] sm:text-2xl">
+                        {currentQuestion.prompt}
+                      </h1>
+                    )}
                   </div>
                 </div>
 
@@ -742,7 +820,7 @@ export function PracticeSessionPage({
             {activeResult && (
               <FeedbackSheet
                 result={activeResult}
-                track={validTrack}
+                track={currentQuestion.track}
                 selectedOptionLabel={
                   selectedIndex !== null
                     ? currentQuestion.options[selectedIndex] ?? null

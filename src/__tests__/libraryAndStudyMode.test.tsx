@@ -87,23 +87,32 @@ describe("Library debounce cancellation and /study?mode= param", () => {
     const searchInput = await screen.findByPlaceholderText(/search word/i);
 
     // Type 'obd' and let debounce fire so an in-flight request starts
-    fireEvent.change(searchInput, { target: { value: "obd" } });
     await act(async () => {
-      vi.advanceTimersByTime(220);
+      fireEvent.change(searchInput, { target: { value: "obd" } });
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(250);
     });
 
+    await waitFor(() => {
+      expect(signalsByQuery.some((s) => s.url.includes("q=obd&"))).toBe(true);
+    });
     const firstCall = signalsByQuery.find((s) => s.url.includes("q=obd&"));
     expect(firstCall).toBeDefined();
     expect(firstCall?.signal?.aborted).toBe(false);
 
     // Type 'obdurate' -> new fetch starts and aborts the stale 'q=obd' request
-    fireEvent.change(searchInput, { target: { value: "obdurate" } });
     await act(async () => {
-      vi.advanceTimersByTime(220);
+      fireEvent.change(searchInput, { target: { value: "obdurate" } });
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(250);
     });
 
-    expect(firstCall?.signal?.aborted).toBe(true);
-    expect(signalsByQuery.some((s) => s.url.includes("q=obdurate&"))).toBe(true);
+    await waitFor(() => {
+      expect(firstCall?.signal?.aborted).toBe(true);
+      expect(signalsByQuery.some((s) => s.url.includes("q=obdurate&"))).toBe(true);
+    });
   });
 
   it("passes mode=leech and mode=bookmarked from /study?mode=... to /api/study/queue/", async () => {
@@ -163,5 +172,102 @@ describe("Library debounce cancellation and /study?mode= param", () => {
     await waitFor(() => {
       expect(requestedUrls.some((u) => u === "/api/study/queue/?limit=50&mode=bookmarked")).toBe(true);
     });
+  });
+
+  it("creates a custom Word List and filters Library items by list_id", async () => {
+    const requestedUrls: string[] = [];
+    let lists = [
+      {
+        id: 11,
+        name: "Everyday Favorites",
+        description: "",
+        item_count: 1,
+        item_ids: [101],
+        created_at: "2026-12-01T00:00:00Z",
+        updated_at: "2026-12-01T00:00:00Z",
+      },
+    ];
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        requestedUrls.push(url);
+        if (url === "/api/auth/me/") {
+          return new Response(JSON.stringify(AUTH_USER), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (url === "/api/vocab/lists/" && (!init?.method || init.method === "GET")) {
+          return new Response(JSON.stringify({ results: lists }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (url === "/api/vocab/lists/" && init?.method === "POST") {
+          const body = JSON.parse(String(init.body)) as { name: string };
+          const created = {
+            id: 12,
+            name: body.name,
+            description: "",
+            item_count: 0,
+            item_ids: [],
+            created_at: "2026-12-01T00:00:00Z",
+            updated_at: "2026-12-01T00:00:00Z",
+          };
+          lists = [...lists, created];
+          return new Response(JSON.stringify(created), {
+            status: 201,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (url.startsWith("/api/vocab/items/")) {
+          return new Response(
+            JSON.stringify({
+              count: 1,
+              page: 1,
+              page_size: 20,
+              results: [
+                {
+                  id: 101,
+                  slug: "candid",
+                  item_type: "synonym",
+                  headword: "Candid",
+                  meaning: "Truthful and straightforward",
+                  hindi_gloss: "स्पष्टवादी",
+                  difficulty: 2,
+                },
+              ],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          );
+        }
+        return new Response("{}", { status: 404 });
+      }),
+    );
+
+    const qc = createAppQueryClient();
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={["/library"]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    await screen.findByText("Everyday Favorites (1)");
+    fireEvent.click(screen.getByText("Everyday Favorites (1)"));
+
+    await waitFor(() => {
+      expect(requestedUrls.some((u) => u.includes("list_id=11"))).toBe(true);
+    });
+
+    fireEvent.click(screen.getByText("+ New List"));
+    const input = await screen.findByLabelText("New list name");
+    fireEvent.change(input, { target: { value: "Work Meetings" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+
+    await screen.findByText("Work Meetings (0)");
   });
 });

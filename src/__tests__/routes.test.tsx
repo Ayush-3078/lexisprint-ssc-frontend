@@ -80,7 +80,7 @@ describe("Route guards and Home", () => {
     renderWithRoute("/dashboard");
 
     await waitFor(() => {
-      expect(screen.getByRole("heading", { name: /personalise your ssc sprint/i })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /personalise your daily habit/i })).toBeInTheDocument();
     });
   });
 

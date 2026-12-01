@@ -10,6 +10,7 @@ import type {
   PracticeMistakeListResponse,
   PracticeNextResponse,
   PracticeTrack,
+  PracticeTrackFilter,
   Preferences,
   QuizHistoryResponse,
   QuizMode,
@@ -24,7 +25,10 @@ import type {
   TargetExam,
   TrackSummary,
   VocabItemDetail,
+  VocabLibraryItem,
   VocabLibraryResponse,
+  WordList,
+  WordListResponse,
 } from "./types";
 
 export function fetchHealth(): Promise<HealthStatus> {
@@ -163,6 +167,7 @@ export interface VocabSearchParams {
   bookmarked?: boolean;
   leech?: boolean;
   pyq?: string;
+  list_id?: number;
   page?: number;
   page_size?: number;
 }
@@ -178,6 +183,7 @@ export function fetchVocabItems(
   if (params.bookmarked) qs.set("bookmarked", "true");
   if (params.leech) qs.set("leech", "true");
   if (params.pyq) qs.set("pyq", params.pyq);
+  if (params.list_id) qs.set("list_id", String(params.list_id));
   if (params.page) qs.set("page", String(params.page));
   if (params.page_size) qs.set("page_size", String(params.page_size));
   const query = qs.toString();
@@ -186,8 +192,67 @@ export function fetchVocabItems(
   });
 }
 
+export function fetchWordLists(): Promise<WordListResponse> {
+  return apiFetch<WordListResponse>("/api/vocab/lists/");
+}
+
+export function createWordList(payload: {
+  name: string;
+  description?: string;
+}): Promise<WordList> {
+  return apiFetch<WordList>("/api/vocab/lists/", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function deleteWordList(listId: number): Promise<void> {
+  return apiFetch<void>(`/api/vocab/lists/${listId}/`, {
+    method: "DELETE",
+  });
+}
+
+export function mutateWordListItem(payload: {
+  list_id: number;
+  item_id: number;
+  action?: "add" | "remove" | "toggle";
+}): Promise<WordList> {
+  return apiFetch<WordList>(`/api/vocab/lists/${payload.list_id}/items/`, {
+    method: "POST",
+    body: {
+      item_id: payload.item_id,
+      action: payload.action ?? "toggle",
+    },
+  });
+}
+
 export function fetchVocabItemDetail(itemId: number | string): Promise<VocabItemDetail> {
   return apiFetch<VocabItemDetail>(`/api/vocab/items/${itemId}/`);
+}
+
+export interface CreateVocabItemPayload {
+  item_type: "synonym" | "antonym" | "ows" | "idiom" | "confused" | "spelling";
+  headword: string;
+  part_of_speech?: string;
+  meaning: string;
+  simple_explanation?: string;
+  hindi_gloss?: string;
+  synonyms?: string[];
+  antonyms?: string[];
+  example_sentences?: string[];
+  mnemonic?: string;
+  usage_note?: string;
+  emoji?: string;
+  difficulty?: number;
+}
+
+export function createVocabItem(
+  payload: CreateVocabItemPayload,
+): Promise<VocabLibraryItem> {
+  return apiFetch<VocabLibraryItem>("/api/vocab/items/", {
+    method: "POST",
+    body: payload,
+  });
 }
 
 export function submitStudyReview(payload: {
@@ -263,10 +328,12 @@ export function fetchPracticeTracks(): Promise<{ tracks: TrackSummary[] }> {
 }
 
 export function fetchPracticeNext(payload: {
-  track: PracticeTrack;
+  track: PracticeTrackFilter;
   count?: number;
   exclude_ids?: number[];
   mistakes_only?: boolean;
+  variety?: boolean;
+  list_id?: number | null;
 }): Promise<PracticeNextResponse> {
   return apiFetch<PracticeNextResponse>("/api/practice/next/", {
     method: "POST",

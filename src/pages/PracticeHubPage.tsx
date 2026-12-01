@@ -45,6 +45,39 @@ export function PracticeHubPage() {
           </Link>
         </div>
 
+        {/* Daily Mix Spotlight */}
+        <Card className="border-[var(--accent-saffron)]/40 bg-[var(--bg-elevated)]/60 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <span
+                aria-hidden="true"
+                className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-saffron-soft)] text-2xl"
+              >
+                ✨
+              </span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
+                    Daily Mix
+                  </h2>
+                  <span className="rounded-full bg-[var(--accent-saffron-soft)] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[var(--accent-saffron-text)]">
+                    Recommended · 5 min
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                  Smart blend of your Mistake Bank words, FSRS due reviews, and fresh items across all four tracks.
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/practice/daily"
+              className="btn-chunky inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--accent-saffron)] px-5 py-2.5 text-sm font-bold text-[var(--text-on-saffron)] hover:bg-[var(--accent-saffron-hover)]"
+            >
+              Start Daily Mix →
+            </Link>
+          </div>
+        </Card>
+
         {tracksQuery.isLoading && (
           <div className="grid gap-4 sm:grid-cols-2">
             {[1, 2, 3, 4].map((i) => (

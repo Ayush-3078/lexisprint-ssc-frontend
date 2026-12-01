@@ -111,14 +111,6 @@ export function FlashcardView({
                 New
               </span>
             )}
-            {card.pyq_tags.map((tag, idx) => (
-              <span
-                key={`${tag.exam}-${tag.year}-${tag.tier}-${idx}`}
-                className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-              >
-                {tag.exam} {tag.year} {tag.tier}
-              </span>
-            ))}
           </div>
 
           <div className="flex items-center gap-2">

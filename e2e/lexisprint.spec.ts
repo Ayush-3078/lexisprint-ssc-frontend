@@ -49,7 +49,7 @@ test.describe.serial("LexiSprint SSC Full Browser E2E", () => {
     await page.getByRole("button", { name: /Create account/i }).click();
 
     await expect(page).toHaveURL(/\/onboarding$/);
-    await page.getByLabel(/SSC CGL Tier 1/i).check({ force: true });
+    await page.getByLabel(/Synonyms & Everyday Fluency/i).check({ force: true });
     await page.getByRole("button", { name: /Start my LexiSprint/i }).click();
 
     await expect(page).toHaveURL(/\/dashboard$/);
@@ -164,7 +164,9 @@ test.describe.serial("LexiSprint SSC Full Browser E2E", () => {
     attachUnhandledErrorGuard(page, pageErrors);
 
     await page.goto("/quiz");
-    await expect(page.getByRole("heading", { name: /Timed SSC Quiz/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Timed Vocabulary Quiz/i })).toBeVisible();
+    await expect(page.getByText(/Everyday Quick Check/i)).toBeVisible();
+    await page.getByLabel(/Standard Challenge/i).check({ force: true });
     await page.getByLabel(/Number of questions/i).fill("10");
     await page.getByRole("button", { name: /Start Timed Quiz/i }).click();
 

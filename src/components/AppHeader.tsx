@@ -86,9 +86,6 @@ export function AppHeader() {
                 ⚡
               </span>
               <span className="font-display">LexiSprint</span>
-              <span className="hidden text-xs font-semibold uppercase tracking-wider text-[var(--accent-saffron-text)] sm:inline">
-                SSC
-              </span>
             </Link>
 
             <nav

@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import {
   fetchVocabItemDetail,
+  fetchWordLists,
+  mutateWordListItem,
   resetStudyItemProgress,
   toggleStudyBookmark,
 } from "../../api/endpoints";
@@ -37,6 +39,23 @@ export function LibraryDetailPage() {
     queryKey: ["vocab", "detail", id],
     queryFn: () => fetchVocabItemDetail(id!),
     enabled: Boolean(id),
+  });
+
+  const listsQuery = useQuery({
+    queryKey: ["vocab", "lists"],
+    queryFn: fetchWordLists,
+  });
+
+  const listToggleMutation = useMutation({
+    mutationFn: (listId: number) =>
+      mutateWordListItem({
+        list_id: listId,
+        item_id: Number(id),
+        action: "toggle",
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["vocab", "lists"] });
+    },
   });
 
   const resetMutation = useMutation({
@@ -153,6 +172,32 @@ export function LibraryDetailPage() {
               antonyms={item.antonyms}
             />
 
+            {(listsQuery.data?.results.length ?? 0) > 0 && (
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  My Lists:
+                </span>
+                {listsQuery.data!.results.map((wl) => {
+                  const inList = wl.item_ids.includes(item.id);
+                  return (
+                    <button
+                      key={wl.id}
+                      type="button"
+                      disabled={listToggleMutation.isPending}
+                      onClick={() => listToggleMutation.mutate(wl.id)}
+                      className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                        inList
+                          ? "bg-[var(--accent-mint-soft)] text-[var(--accent-mint-text)]"
+                          : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-saffron)]"
+                      }`}
+                    >
+                      {inList ? `✓ ${wl.name}` : `+ ${wl.name}`}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {(item.synonyms.length > 0 || item.antonyms.length > 0) && (
               <div className="grid gap-4 sm:grid-cols-2">
                 {item.synonyms.length > 0 && (
@@ -194,24 +239,6 @@ export function LibraryDetailPage() {
                     </div>
                   </div>
                 )}
-              </div>
-            )}
-
-            {item.pyq_tags.length > 0 && (
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                  PYQ Tags
-                </p>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {item.pyq_tags.map((t, idx) => (
-                    <span
-                      key={idx}
-                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-xs text-[var(--text-primary)]"
-                    >
-                      {t.exam} {t.year} {t.tier} {t.shift}
-                    </span>
-                  ))}
-                </div>
               </div>
             )}
 

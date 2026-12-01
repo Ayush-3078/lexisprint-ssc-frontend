@@ -116,9 +116,9 @@ const QUESTIONS_BATCH_1: PracticeQuestionPrompt[] = [
     id: 903,
     item_id: 13,
     track: "synonyms",
-    question_type: "find_synonym",
-    prompt: "Pick the synonym of Candid",
-    options: ["Frank", "Secret", "Shy", "Late"],
+    question_type: "fill_blank",
+    prompt: 'Complete the sentence:\n"She gave a _____ reply during the interview."',
+    options: ["Candid", "Secret", "Shy", "Late"],
     emoji: "",
     in_mistake_bank: true,
   },
@@ -126,9 +126,9 @@ const QUESTIONS_BATCH_1: PracticeQuestionPrompt[] = [
     id: 904,
     item_id: 14,
     track: "synonyms",
-    question_type: "find_synonym",
-    prompt: "Pick the synonym of Obliterate",
-    options: ["Build", "Erase", "Keep", "Pause"],
+    question_type: "odd_one_out",
+    prompt: "Spot the odd one out (does not match Obliterate)",
+    options: ["Erase", "Destroy", "Annihilate", "Create"],
     emoji: "",
     in_mistake_bank: false,
   },
@@ -214,7 +214,7 @@ describe("PracticeSessionPage prefetch, combo, feedback, retry, and a11y", () =>
   });
 
   it("loads questions, handles keyboard answers + transient 503 retry, updates combo, prefetches with exclude_ids, shows FeedbackSheet, and finishes to recap", async () => {
-    const nextCalls: Array<{ exclude_ids?: number[] }> = [];
+    const nextCalls: Array<{ exclude_ids?: number[]; variety?: boolean }> = [];
     let answerAttempt = 0;
 
     vi.stubGlobal(
@@ -231,7 +231,10 @@ describe("PracticeSessionPage prefetch, combo, feedback, retry, and a11y", () =>
           return jsonResponse({ tracks: HOME_DATA.tracks });
         }
         if (url === "/api/practice/next/" && init?.method === "POST") {
-          const body = JSON.parse(String(init.body)) as { exclude_ids?: number[] };
+          const body = JSON.parse(String(init.body)) as {
+            exclude_ids?: number[];
+            variety?: boolean;
+          };
           nextCalls.push(body);
           const batch = nextCalls.length === 1 ? QUESTIONS_BATCH_1 : QUESTIONS_BATCH_2;
           return jsonResponse({ track: "synonyms", questions: batch });
@@ -301,6 +304,15 @@ describe("PracticeSessionPage prefetch, combo, feedback, retry, and a11y", () =>
     );
 
     await screen.findByText("Pick the synonym of Erroneous");
+    expect(nextCalls[0].variety).toBe(true);
+
+    // Sound mute toggle flips aria-pressed
+    const soundBtn = screen.getByRole("button", { name: /Mute practice sound effects/i });
+    expect(soundBtn).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(soundBtn);
+    expect(
+      screen.getByRole("button", { name: /Enable practice sound effects/i }),
+    ).toHaveAttribute("aria-pressed", "false");
 
     // Keyboard pick '1' triggers transient 503 then auto-recovers
     fireEvent.keyDown(window, { key: "1" });
@@ -325,12 +337,25 @@ describe("PracticeSessionPage prefetch, combo, feedback, retry, and a11y", () =>
     });
     expect(nextCalls[1].exclude_ids).toEqual([11, 12, 13, 14]);
 
+    // Advance to Q3 (fill_blank context question) & Q4 (odd_one_out)
+    fireEvent.keyDown(window, { key: "Enter" });
+    await screen.findByText("Fill in the blank");
+    expect(screen.getByText("_____")).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "1" });
+    await screen.findByText(/Spot on!/i);
+    fireEvent.keyDown(window, { key: "Enter" });
+    await screen.findByText("Odd one out");
+    expect(
+      screen.getByText(/Spot the odd one out \(does not match Obliterate\)/i),
+    ).toBeInTheDocument();
+
     // Esc opens Finish confirmation dialog -> confirm ends to Recap screen
     fireEvent.keyDown(window, { key: "Escape" });
     await screen.findByRole("dialog");
     fireEvent.click(screen.getByRole("button", { name: /Finish & see recap/i }));
     await screen.findByText(/Synonyms Recap/i);
-    expect(screen.getByText("+14")).toBeInTheDocument();
+    expect(screen.getByText("+26")).toBeInTheDocument();
   });
 
   it("passes axe-core checks on all new screens in both light and dark modes", async () => {
@@ -395,4 +420,70 @@ describe("PracticeSessionPage prefetch, combo, feedback, retry, and a11y", () =>
       }
     }
   }, 25000);
+
+  it("renders Daily Mix CTA + streak freezes on Home and supports /practice/daily?list=5", async () => {
+    const nextPayloads: Array<{ track?: string; list_id?: number | null }> = [];
+    const homeWithFreezes: PracticeHomeResponse = {
+      ...HOME_DATA,
+      streak: { current: 7, longest: 7, last_study_date: "2026-12-01", freezes: 2 },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url === "/api/auth/me/") return jsonResponse(makeAuth());
+        if (url === "/api/practice/home/") return jsonResponse(homeWithFreezes);
+        if (url === "/api/study/summary/") {
+          return jsonResponse({
+            due_count: 1,
+            new_remaining_today: 2,
+            reviewed_today: 0,
+            total_learned: 5,
+            streak: homeWithFreezes.streak,
+          });
+        }
+        if (url === "/api/practice/tracks/") {
+          return jsonResponse({ tracks: HOME_DATA.tracks });
+        }
+        if (url === "/api/practice/next/" && init?.method === "POST") {
+          const body = JSON.parse(String(init.body)) as {
+            track?: string;
+            list_id?: number | null;
+          };
+          nextPayloads.push(body);
+          return jsonResponse({
+            track: body.track ?? "daily",
+            questions: QUESTIONS_BATCH_1,
+          });
+        }
+        return jsonResponse({}, 404);
+      }),
+    );
+
+    const homeView = render(
+      <QueryClientProvider client={createAppQueryClient()}>
+        <MemoryRouter initialEntries={["/dashboard"]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    await screen.findByText(/Start Daily Mix/i);
+    expect(screen.getByText(/2 freezes/i)).toBeInTheDocument();
+    homeView.unmount();
+
+    render(
+      <QueryClientProvider client={createAppQueryClient()}>
+        <MemoryRouter initialEntries={["/practice/daily?list=5"]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    await screen.findByText("Pick the synonym of Erroneous");
+    expect(nextPayloads[0]).toMatchObject({ track: "daily", list_id: 5 });
+    expect(screen.getByText("Daily Mix")).toBeInTheDocument();
+    expect(screen.getByText("Custom List")).toBeInTheDocument();
+  });
 });

@@ -1,33 +1,94 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { fetchVocabItems } from "../../api/endpoints";
+import {
+  createWordList,
+  deleteWordList,
+  fetchVocabItems,
+  fetchWordLists,
+  mutateWordListItem,
+} from "../../api/endpoints";
 import type { VocabLibraryResponse } from "../../api/types";
 import { AppHeader } from "../../components/AppHeader";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { ErrorMessage } from "../../components/ErrorMessage";
 import { Spinner } from "../../components/Spinner";
+import { AddWordModal } from "./AddWordModal";
 
 export function LibraryPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const queryClient = useQueryClient();
   const [queryInput, setQueryInput] = useState(searchParams.get("q") ?? "");
   const [debouncedQ, setDebouncedQ] = useState(searchParams.get("q") ?? "");
   const [itemType, setItemType] = useState("all");
   const [difficulty, setDifficulty] = useState("all");
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
   const [leechOnly, setLeechOnly] = useState(false);
-  const [pyqFilter, setPyqFilter] = useState("");
+  const rawListParam = searchParams.get("list");
+  const [selectedListId, setSelectedListId] = useState<number | null>(
+    rawListParam && /^\d+$/.test(rawListParam) ? Number(rawListParam) : null,
+  );
+  const [creatingList, setCreatingList] = useState(false);
+  const [newListName, setNewListName] = useState("");
+  const [listError, setListError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const [addOpen, setAddOpen] = useState(false);
+  const [reloadNonce, setReloadNonce] = useState(0);
 
   const [data, setData] = useState<VocabLibraryResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
 
-  // Sync if navigated via chip click (?q=...)
+  const listsQuery = useQuery({
+    queryKey: ["vocab", "lists"],
+    queryFn: fetchWordLists,
+  });
+
+  const createListMutation = useMutation({
+    mutationFn: (name: string) => createWordList({ name }),
+    onSuccess: (created) => {
+      setNewListName("");
+      setCreatingList(false);
+      setListError(null);
+      setSelectedListId(created.id);
+      setPage(1);
+      void queryClient.invalidateQueries({ queryKey: ["vocab", "lists"] });
+    },
+    onError: (err) => {
+      setListError(err instanceof Error ? err.message : "Could not create list.");
+    },
+  });
+
+  const deleteListMutation = useMutation({
+    mutationFn: (listId: number) => deleteWordList(listId),
+    onSuccess: (_, deletedId) => {
+      if (selectedListId === deletedId) {
+        setSelectedListId(null);
+        setPage(1);
+      }
+      void queryClient.invalidateQueries({ queryKey: ["vocab", "lists"] });
+    },
+  });
+
+  const toggleItemMutation = useMutation({
+    mutationFn: (payload: { list_id: number; item_id: number; action: "add" | "remove" | "toggle" }) =>
+      mutateWordListItem(payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["vocab", "lists"] });
+      setReloadNonce((n) => n + 1);
+    },
+  });
+
+  // Sync if navigated via chip click (?q=...) or list link (?list=...)
   useEffect(() => {
     const paramQ = searchParams.get("q") ?? "";
     setQueryInput(paramQ);
     setDebouncedQ(paramQ);
+    const listParam = searchParams.get("list");
+    if (listParam && /^\d+$/.test(listParam)) {
+      setSelectedListId(Number(listParam));
+    }
     setPage(1);
   }, [searchParams]);
 
@@ -53,7 +114,7 @@ export function LibraryPage() {
         difficulty,
         bookmarked: bookmarkedOnly,
         leech: leechOnly,
-        pyq: pyqFilter.trim(),
+        list_id: selectedListId ?? undefined,
         page,
         page_size: 20,
       },
@@ -72,7 +133,19 @@ export function LibraryPage() {
       });
 
     return () => controller.abort();
-  }, [debouncedQ, itemType, difficulty, bookmarkedOnly, leechOnly, pyqFilter, page]);
+  }, [
+    debouncedQ,
+    itemType,
+    difficulty,
+    bookmarkedOnly,
+    leechOnly,
+    selectedListId,
+    page,
+    reloadNonce,
+  ]);
+
+  const wordLists = listsQuery.data?.results ?? [];
+  const activeList = wordLists.find((l) => l.id === selectedListId) ?? null;
 
   const totalPages = data ? Math.max(1, Math.ceil(data.count / data.page_size)) : 1;
 
@@ -81,16 +154,21 @@ export function LibraryPage() {
       <AppHeader />
 
       <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:py-8">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-saffron-text)]">
-            Dictionary &amp; Search
-          </p>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-            Vocabulary &amp; Idioms Library
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Search English words, typos, synonyms, antonyms, one-word substitutions, or Hindi glosses.
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-saffron-text)]">
+              Dictionary &amp; Search
+            </p>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+              Vocabulary &amp; Idioms Library
+            </h1>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
+              Search English words, typos, synonyms, antonyms, one-word substitutions, or Hindi glosses.
+            </p>
+          </div>
+          <Button variant="primary" size="md" onClick={() => setAddOpen(true)}>
+            + Add Word
+          </Button>
         </div>
 
         <Card className="space-y-4">
@@ -172,19 +250,131 @@ export function LibraryPage() {
                 }}
                 className="accent-[var(--accent-saffron)]"
               />
-              Leeches only
+              Tricky words only
             </label>
-            <input
-              type="text"
-              aria-label="PYQ year or tag filter"
-              value={pyqFilter}
-              onChange={(e) => {
-                setPyqFilter(e.target.value);
-                setPage(1);
-              }}
-              placeholder="PYQ year/tier (e.g. 2023)"
-              className="min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
-            />
+          </div>
+
+          {/* My Word Lists bar */}
+          <div className="border-t border-[var(--border-subtle)] pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  My Lists:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedListId(null);
+                    setPage(1);
+                  }}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                    selectedListId === null
+                      ? "bg-[var(--accent-saffron)] text-[var(--text-on-saffron)]"
+                      : "border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  All Words
+                </button>
+                {wordLists.map((wl) => (
+                  <button
+                    key={wl.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedListId(wl.id);
+                      setPage(1);
+                    }}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                      selectedListId === wl.id
+                        ? "bg-[var(--accent-saffron)] text-[var(--text-on-saffron)]"
+                        : "border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-saffron)]/50"
+                    }`}
+                  >
+                    {wl.name} ({wl.item_count})
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreatingList((v) => !v);
+                    setListError(null);
+                  }}
+                  className="rounded-full border border-dashed border-[var(--border-strong)] px-3 py-1 text-xs font-semibold text-[var(--accent-saffron-text)] hover:bg-[var(--bg-elevated)]"
+                >
+                  + New List
+                </button>
+              </div>
+
+              {activeList && (
+                <div className="flex items-center gap-2">
+                  {activeList.item_count >= 4 ? (
+                    <Link
+                      to={`/practice/daily?list=${activeList.id}`}
+                      className="rounded-lg bg-[var(--accent-mint-soft)] px-3 py-1 text-xs font-bold text-[var(--accent-mint-text)] hover:opacity-90"
+                    >
+                      Practice this list →
+                    </Link>
+                  ) : (
+                    <span className="text-[11px] text-[var(--text-muted)]">
+                      Add {Math.max(1, 4 - activeList.item_count)} more to practice
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => deleteListMutation.mutate(activeList.id)}
+                    disabled={deleteListMutation.isPending}
+                    className="rounded-lg border border-[var(--accent-coral)]/40 px-2.5 py-1 text-xs font-semibold text-[var(--accent-coral-text)] hover:bg-[var(--accent-coral-soft)]"
+                  >
+                    Delete list
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {creatingList && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const trimmed = newListName.trim();
+                  if (!trimmed) {
+                    setListError("Enter a list name.");
+                    return;
+                  }
+                  createListMutation.mutate(trimmed);
+                }}
+                className="mt-2.5 flex flex-wrap items-center gap-2"
+              >
+                <input
+                  type="text"
+                  value={newListName}
+                  onChange={(e) => setNewListName(e.target.value)}
+                  placeholder="e.g. Travel & Daily Idioms"
+                  aria-label="New list name"
+                  maxLength={80}
+                  className="min-h-[36px] w-60 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs text-[var(--text-primary)]"
+                />
+                <Button
+                  type="submit"
+                  size="sm"
+                  isLoading={createListMutation.isPending}
+                >
+                  Create
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setCreatingList(false);
+                    setListError(null);
+                  }}
+                >
+                  Cancel
+                </Button>
+                {listError && (
+                  <span className="text-xs text-[var(--accent-coral-text)]">{listError}</span>
+                )}
+              </form>
+            )}
           </div>
         </Card>
 
@@ -208,43 +398,72 @@ export function LibraryPage() {
             </p>
 
             {data.results.map((item) => (
-              <Link
+              <Card
                 key={item.id}
-                to={`/library/${item.id}`}
-                className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className="flex flex-wrap items-start justify-between gap-3 p-4 transition-colors hover:border-indigo-300 dark:hover:border-indigo-700"
               >
-                <Card className="flex flex-wrap items-start justify-between gap-3 p-4 transition-colors hover:border-indigo-300 dark:hover:border-indigo-700">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                        {item.headword}
-                      </h2>
-                      <span className="rounded bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-                        {item.item_type}
+                <Link
+                  to={`/library/${item.id}`}
+                  className="min-w-0 flex-1 space-y-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                      {item.headword}
+                    </h2>
+                    <span className="rounded bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                      {item.item_type}
+                    </span>
+                    {item.user_progress?.is_bookmarked && (
+                      <span className="rounded bg-amber-50 px-2 py-0.5 text-xs text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+                        ★ Bookmarked
                       </span>
-                      {item.user_progress?.is_bookmarked && (
-                        <span className="rounded bg-amber-50 px-2 py-0.5 text-xs text-amber-700 dark:bg-amber-950 dark:text-amber-300">
-                          ★ Bookmarked
-                        </span>
-                      )}
-                      {item.user_progress?.is_leech && (
-                        <span className="rounded bg-rose-50 px-2 py-0.5 text-xs text-rose-700 dark:bg-rose-950 dark:text-rose-300">
-                          Leech
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-sm text-slate-700 dark:text-slate-300">{item.meaning}</p>
-                    {item.hindi_gloss && (
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {item.hindi_gloss}
-                      </p>
+                    )}
+                    {item.user_progress?.is_leech && (
+                      <span className="rounded bg-rose-50 px-2 py-0.5 text-xs text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                        Leech
+                      </span>
                     )}
                   </div>
+                  <p className="text-sm text-slate-700 dark:text-slate-300">{item.meaning}</p>
+                  {item.hindi_gloss && (
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {item.hindi_gloss}
+                    </p>
+                  )}
+                </Link>
+
+                <div className="flex shrink-0 flex-col items-end gap-2">
                   <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
                     Diff {item.difficulty}/5
                   </span>
-                </Card>
-              </Link>
+                  {wordLists.length > 0 && (
+                    <select
+                      aria-label={`Lists for ${item.headword}`}
+                      value=""
+                      onChange={(e) => {
+                        const listId = Number(e.target.value);
+                        if (!listId) return;
+                        toggleItemMutation.mutate({
+                          list_id: listId,
+                          item_id: item.id,
+                          action: "toggle",
+                        });
+                      }}
+                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-xs text-[var(--text-primary)]"
+                    >
+                      <option value="">+ Save to list...</option>
+                      {wordLists.map((wl) => {
+                        const inList = wl.item_ids.includes(item.id);
+                        return (
+                          <option key={wl.id} value={wl.id}>
+                            {inList ? `✓ Remove from ${wl.name}` : `+ Add to ${wl.name}`}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  )}
+                </div>
+              </Card>
             ))}
 
             <div className="flex items-center justify-between pt-2">
@@ -271,6 +490,17 @@ export function LibraryPage() {
           </div>
         )}
       </main>
+
+      <AddWordModal
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        onCreated={(created) => {
+          setQueryInput(created.headword);
+          setDebouncedQ(created.headword);
+          setPage(1);
+          setReloadNonce((n) => n + 1);
+        }}
+      />
     </div>
   );
 }

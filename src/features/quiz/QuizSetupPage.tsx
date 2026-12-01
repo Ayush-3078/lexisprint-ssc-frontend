@@ -12,12 +12,12 @@ import { Input } from "../../components/Input";
 import { Spinner } from "../../components/Spinner";
 
 const MODE_OPTIONS: Array<{ value: QuizMode; label: string; desc: string }> = [
-  { value: "mixed", label: "Mixed (SSC Standard)", desc: "Synonyms, Antonyms & Idioms combined" },
+  { value: "mixed", label: "Mixed (All Categories)", desc: "Synonyms, Antonyms & Idioms combined" },
   { value: "synonyms", label: "Synonyms Only", desc: "Nearest in meaning drills" },
   { value: "antonyms", label: "Antonyms Only", desc: "Opposite in meaning drills" },
   { value: "idioms", label: "Idioms & Phrases", desc: "Meaning identification" },
-  { value: "weak", label: "Weak Words", desc: "Leeches and low-accuracy history" },
-  { value: "leeches", label: "Leeches Only", desc: "Items with 3+ lapses" },
+  { value: "weak", label: "Weak Words", desc: "Words that tripped you up recently" },
+  { value: "leeches", label: "Tricky Words", desc: "Items with 3+ lapses" },
   { value: "bookmarked", label: "Bookmarked Only", desc: "Your starred items" },
 ];
 
@@ -32,15 +32,18 @@ export function QuizSetupPage() {
   });
 
   const presets = presetsQuery.data?.presets ?? [];
+  const defaultPreset =
+    presets.find((p) => p.code === "everyday") ?? presets[0];
+
   const [selectedCode, setSelectedCode] = useState<string>("");
   const [mode, setMode] = useState<QuizMode>(
     MODE_OPTIONS.some((m) => m.value === initialMode) ? initialMode : "mixed",
   );
   const [questionCountOverride, setQuestionCountOverride] = useState<string>("10");
-  const [secondsOverride, setSecondsOverride] = useState<string>("36");
+  const [secondsOverride, setSecondsOverride] = useState<string>("45");
   const [formError, setFormError] = useState<string | null>(null);
 
-  const activePresetCode = selectedCode || presets[0]?.code || "tier1";
+  const activePresetCode = selectedCode || defaultPreset?.code || "everyday";
   const activePreset = presets.find((p) => p.code === activePresetCode);
 
   const startMutation = useMutation({
@@ -75,20 +78,20 @@ export function QuizSetupPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] pb-24 text-[var(--text-primary)] md:pb-12">
+    <div className="min-h-screen bg-[var(--bg-canvas)] pb-24 text-[var(--text-primary)] lg:pb-12">
       <AppHeader />
 
       <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:py-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-saffron-text)]">
-              Exam Simulation
+              Quick Challenge
             </p>
             <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-              Timed SSC Quiz
+              Timed Vocabulary Quiz
             </h1>
             <p className="mt-1 text-sm text-[var(--text-muted)]">
-              Server-timed, server-graded MCQ drills with official SSC CGL marking schemes.
+              Timed multiple-choice quizzes with instant explanations and accuracy tracking.
             </p>
           </div>
           <Link to="/quiz/history">
@@ -99,8 +102,8 @@ export function QuizSetupPage() {
         </div>
 
         {presetsQuery.isLoading ? (
-          <div className="flex justify-center py-12 text-indigo-600 dark:text-indigo-400">
-            <Spinner size="lg" label="Loading quiz presets" />
+          <div className="flex justify-center py-12 text-[var(--accent-saffron-text)]">
+            <Spinner size="lg" label="Loading quiz modes" />
           </div>
         ) : presetsQuery.isError ? (
           <ErrorMessage error={presetsQuery.error} />
@@ -109,19 +112,20 @@ export function QuizSetupPage() {
             <ErrorMessage error={formError ?? startMutation.error} />
 
             <Card className="space-y-3">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
-                1. Exam Marking Preset
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                1. Challenge Style
               </h2>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 {presets.map((preset) => {
                   const selected = preset.code === activePresetCode;
+                  const noPenalty = preset.negative_mark === 0;
                   return (
                     <label
                       key={preset.code}
-                      className={`cursor-pointer rounded-lg border p-4 transition-colors ${
+                      className={`cursor-pointer rounded-2xl border p-4 transition-colors ${
                         selected
-                          ? "border-indigo-600 bg-indigo-50/70 dark:border-indigo-400 dark:bg-indigo-950/40"
-                          : "border-slate-200 hover:border-slate-300 dark:border-slate-700"
+                          ? "border-[var(--accent-saffron)] bg-[var(--accent-saffron-soft)]"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]"
                       }`}
                     >
                       <input
@@ -135,13 +139,23 @@ export function QuizSetupPage() {
                         }}
                         className="sr-only"
                       />
-                      <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
-                        {preset.name}
-                      </span>
-                      <span className="mt-1 inline-block rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
-                        +{preset.positive_mark} / -{preset.negative_mark} · 0 skip
-                      </span>
-                      <span className="mt-2 block text-xs text-slate-600 dark:text-slate-400">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="block text-sm font-bold text-[var(--text-primary)]">
+                          {preset.name}
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold ${
+                            noPenalty
+                              ? "bg-[var(--accent-mint-soft)] text-[var(--accent-mint-text)]"
+                              : "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                          }`}
+                        >
+                          {noPenalty
+                            ? `+${preset.positive_mark} · no penalty`
+                            : `+${preset.positive_mark} / -${preset.negative_mark}`}
+                        </span>
+                      </div>
+                      <span className="mt-2 block text-xs text-[var(--text-muted)]">
                         {preset.description}
                       </span>
                     </label>
@@ -151,7 +165,7 @@ export function QuizSetupPage() {
             </Card>
 
             <Card className="space-y-4">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                 2. Question Pool &amp; Timing
               </h2>
 
@@ -161,10 +175,10 @@ export function QuizSetupPage() {
                   return (
                     <label
                       key={opt.value}
-                      className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition-colors ${
+                      className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition-colors ${
                         selected
-                          ? "border-indigo-600 bg-indigo-50/70 dark:border-indigo-400 dark:bg-indigo-950/40"
-                          : "border-slate-200 hover:border-slate-300 dark:border-slate-700"
+                          ? "border-[var(--accent-saffron)] bg-[var(--accent-saffron-soft)]"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]"
                       }`}
                     >
                       <input
@@ -173,13 +187,13 @@ export function QuizSetupPage() {
                         value={opt.value}
                         checked={selected}
                         onChange={() => setMode(opt.value)}
-                        className="mt-0.5 text-indigo-600 focus:ring-indigo-500"
+                        className="mt-0.5 accent-[var(--accent-saffron)]"
                       />
                       <span>
-                        <span className="block text-sm font-medium text-slate-900 dark:text-slate-100">
+                        <span className="block text-sm font-semibold text-[var(--text-primary)]">
                           {opt.label}
                         </span>
-                        <span className="block text-xs text-slate-600 dark:text-slate-400">
+                        <span className="block text-xs text-[var(--text-muted)]">
                           {opt.desc}
                         </span>
                       </span>
@@ -196,7 +210,7 @@ export function QuizSetupPage() {
                   max={50}
                   value={questionCountOverride}
                   onChange={(e) => setQuestionCountOverride(e.target.value)}
-                  hint={`Preset default: ${activePreset?.question_count ?? 25}`}
+                  hint={`Suggested count: ${activePreset?.question_count ?? 10}`}
                 />
                 <Input
                   label="Seconds per question (5–120)"
