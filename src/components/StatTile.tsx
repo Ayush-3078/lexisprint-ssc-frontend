@@ -1,33 +1,58 @@
-type StatAccent = "default" | "primary" | "success" | "warning" | "danger";
-
 interface StatTileProps {
   label: string;
   value: string | number;
+  hint?: string;
   subtext?: string;
-  accent?: StatAccent;
+  accent?:
+    | "indigo"
+    | "emerald"
+    | "amber"
+    | "slate"
+    | "saffron"
+    | "mint"
+    | "violet"
+    | "coral"
+    | "primary"
+    | "success"
+    | "warning"
+    | "danger";
 }
 
-const ACCENT_VALUE_CLASSES: Record<StatAccent, string> = {
-  default: "text-slate-900 dark:text-slate-100",
-  primary: "text-indigo-600 dark:text-indigo-400",
-  success: "text-emerald-600 dark:text-emerald-400",
-  warning: "text-amber-600 dark:text-amber-400",
-  danger: "text-rose-600 dark:text-rose-400",
+const ACCENT_CLASSES: Record<NonNullable<StatTileProps["accent"]>, string> = {
+  indigo: "text-[var(--accent-violet-text)]",
+  violet: "text-[var(--accent-violet-text)]",
+  primary: "text-[var(--accent-saffron-text)]",
+  emerald: "text-[var(--accent-mint-text)]",
+  mint: "text-[var(--accent-mint-text)]",
+  success: "text-[var(--accent-mint-text)]",
+  amber: "text-[var(--accent-saffron-text)]",
+  saffron: "text-[var(--accent-saffron-text)]",
+  warning: "text-[var(--accent-saffron-text)]",
+  coral: "text-[var(--accent-coral-text)]",
+  danger: "text-[var(--accent-coral-text)]",
+  slate: "text-[var(--text-primary)]",
 };
 
-export function StatTile({ label, value, subtext, accent = "default" }: StatTileProps) {
+export function StatTile({
+  label,
+  value,
+  hint,
+  subtext,
+  accent = "slate",
+}: StatTileProps) {
+  const caption = hint ?? subtext;
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-600 dark:text-slate-400">
+    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
+      <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
         {label}
       </p>
       <p
-        className={`mt-1.5 font-mono text-2xl font-semibold tabular-nums ${ACCENT_VALUE_CLASSES[accent]}`}
+        className={`mt-2 font-mono text-2xl font-semibold tabular-nums sm:text-3xl ${ACCENT_CLASSES[accent]}`}
       >
         {value}
       </p>
-      {subtext && (
-        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{subtext}</p>
+      {caption && (
+        <p className="mt-1 text-xs text-[var(--text-muted)]">{caption}</p>
       )}
     </div>
   );

@@ -13,6 +13,8 @@ import { Card } from "../../components/Card";
 import { ErrorMessage } from "../../components/ErrorMessage";
 import { Spinner } from "../../components/Spinner";
 import { STUDY_SUMMARY_QUERY_KEY } from "../../lib/queryClient";
+import { LearningBlock } from "../practice/LearningBlock";
+import { trackFromItemType } from "../practice/trackMeta";
 
 export function LibraryDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -43,9 +45,9 @@ export function LibraryDetailPage() {
       queryClient.setQueryData<VocabItemDetail>(["vocab", "detail", id], (prev) =>
         prev ? { ...prev, user_progress: null } : prev,
       );
-      queryClient.invalidateQueries({ queryKey: STUDY_SUMMARY_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: ["study", "leeches"] });
-      queryClient.invalidateQueries({ queryKey: ["analytics"] });
+      void queryClient.invalidateQueries({ queryKey: STUDY_SUMMARY_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: ["study", "leeches"] });
+      void queryClient.invalidateQueries({ queryKey: ["analytics"] });
       setConfirmResetOpen(false);
     },
   });
@@ -78,10 +80,10 @@ export function LibraryDetailPage() {
   const item = detailQuery.data;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-[var(--bg-canvas)] pb-24 text-[var(--text-primary)] md:pb-12">
       <AppHeader />
 
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+      <main className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:py-8">
         <Link to="/library">
           <Button variant="ghost" size="sm">
             ← Back to Library
@@ -89,7 +91,7 @@ export function LibraryDetailPage() {
         </Link>
 
         {detailQuery.isLoading ? (
-          <div className="flex justify-center py-12 text-indigo-600 dark:text-indigo-400">
+          <div className="flex justify-center py-12 text-[var(--accent-saffron-text)]">
             <Spinner size="lg" label="Loading item details" />
           </div>
         ) : detailQuery.isError || !item ? (
@@ -99,15 +101,15 @@ export function LibraryDetailPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl dark:text-slate-100">
+                  <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
                     {item.headword}
                   </h1>
-                  <span className="rounded bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                  <span className="rounded-full bg-[var(--accent-violet-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--accent-violet-text)]">
                     {item.item_type}
                   </span>
                 </div>
                 {(item.phonetic || item.part_of_speech) && (
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">
                     {item.phonetic} {item.part_of_speech ? `· ${item.part_of_speech}` : ""}
                   </p>
                 )}
@@ -134,23 +136,28 @@ export function LibraryDetailPage() {
               </div>
             </div>
 
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                Meaning
-              </p>
-              <p className="mt-1 text-base text-slate-900 dark:text-slate-100">{item.meaning}</p>
-              {item.hindi_gloss && (
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                  {item.hindi_gloss}
-                </p>
-              )}
-            </div>
+            {/* Unified Learning Block (Say it simply + Meaning Map + Sentences + Memory/Usage) */}
+            <LearningBlock
+              itemType={item.item_type}
+              track={trackFromItemType(item.item_type)}
+              headword={item.headword}
+              emoji={item.emoji}
+              meaning={item.meaning}
+              simpleExplanation={item.simple_explanation}
+              hindiGloss={item.hindi_gloss}
+              exampleSentences={item.example_sentences}
+              exampleSentence={item.example_sentence}
+              mnemonic={item.mnemonic}
+              usageNote={item.usage_note}
+              synonyms={item.synonyms}
+              antonyms={item.antonyms}
+            />
 
             {(item.synonyms.length > 0 || item.antonyms.length > 0) && (
               <div className="grid gap-4 sm:grid-cols-2">
                 {item.synonyms.length > 0 && (
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                       Synonyms (click to search)
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -159,7 +166,7 @@ export function LibraryDetailPage() {
                           key={s}
                           type="button"
                           onClick={() => navigate(`/library?q=${encodeURIComponent(s)}`)}
-                          className="rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
+                          className="rounded-lg border border-[var(--accent-violet)]/35 bg-[var(--accent-violet-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-violet-text)] hover:opacity-90"
                         >
                           {s}
                         </button>
@@ -170,7 +177,7 @@ export function LibraryDetailPage() {
 
                 {item.antonyms.length > 0 && (
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                       Antonyms (click to search)
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -179,7 +186,7 @@ export function LibraryDetailPage() {
                           key={a}
                           type="button"
                           onClick={() => navigate(`/library?q=${encodeURIComponent(a)}`)}
-                          className="rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-800 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200"
+                          className="rounded-lg border border-[var(--accent-coral)]/35 bg-[var(--accent-coral-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-coral-text)] hover:opacity-90"
                         >
                           {a}
                         </button>
@@ -190,33 +197,16 @@ export function LibraryDetailPage() {
               </div>
             )}
 
-            {item.example_sentence && (
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Example
-                </p>
-                <p className="mt-1 text-sm italic text-slate-700 dark:text-slate-300">
-                  &ldquo;{item.example_sentence}&rdquo;
-                </p>
-              </div>
-            )}
-
-            {item.mnemonic && (
-              <div className="rounded-lg bg-indigo-50/70 p-3.5 text-sm text-slate-800 dark:bg-indigo-950/50 dark:text-slate-200">
-                <span className="font-semibold">Mnemonic:</span> {item.mnemonic}
-              </div>
-            )}
-
             {item.pyq_tags.length > 0 && (
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                   PYQ Tags
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {item.pyq_tags.map((t, idx) => (
                     <span
                       key={idx}
-                      className="rounded border border-slate-200 px-2 py-0.5 text-xs text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-xs text-[var(--text-primary)]"
                     >
                       {t.exam} {t.year} {t.tier} {t.shift}
                     </span>
@@ -226,8 +216,8 @@ export function LibraryDetailPage() {
             )}
 
             {item.related_items.length > 0 && (
-              <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <div className="border-t border-[var(--border-subtle)] pt-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                   Related Words
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -235,7 +225,7 @@ export function LibraryDetailPage() {
                     <Link
                       key={rel.id}
                       to={`/library/${rel.id}`}
-                      className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-indigo-600 hover:bg-slate-50 dark:border-slate-700 dark:text-indigo-400 dark:hover:bg-slate-800"
+                      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-saffron-text)] hover:border-[var(--accent-saffron)]"
                     >
                       {rel.headword}
                     </Link>
@@ -251,16 +241,16 @@ export function LibraryDetailPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="reset-item-title"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4"
           >
             <Card className="w-full max-w-sm space-y-4">
               <h2
                 id="reset-item-title"
-                className="text-lg font-semibold text-slate-900 dark:text-slate-100"
+                className="font-display text-lg font-bold text-[var(--text-primary)]"
               >
                 Reset progress for &ldquo;{item.headword}&rdquo;?
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300">
+              <p className="text-sm text-[var(--text-muted)]">
                 This resets FSRS intervals, lapses, bookmark, and leech status for this item back to
                 New. Historical logs remain untouched.
               </p>

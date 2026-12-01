@@ -1,7 +1,7 @@
 import { useId } from "react";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
-interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+interface InputProps extends ComponentPropsWithRef<"input"> {
   label: string;
   error?: string;
   hint?: string;
@@ -17,54 +17,47 @@ export function Input({
   className = "",
   ...rest
 }: InputProps) {
-  const generatedId = useId();
-  const inputId = id ?? generatedId;
-  const errorId = `${inputId}-error`;
-  const hintId = `${inputId}-hint`;
-
-  const describedBy = [
-    error ? errorId : null,
-    hint ? hintId : null,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const autoId = useId();
+  const inputId = id ?? autoId;
+  const errorId = error ? `${inputId}-error` : undefined;
+  const hintId = hint && !error ? `${inputId}-hint` : undefined;
 
   return (
     <div className="space-y-1.5">
       <label
         htmlFor={inputId}
-        className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+        className="block text-sm font-medium text-[var(--text-primary)]"
       >
         {label}
       </label>
       <div className="relative">
         <input
           id={inputId}
-          aria-invalid={error ? "true" : undefined}
-          aria-describedby={describedBy || undefined}
-          className={`w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 ${
-            rightElement ? "pr-11" : ""
+          aria-invalid={Boolean(error)}
+          aria-describedby={errorId ?? hintId}
+          className={`min-h-[44px] w-full rounded-xl border bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 ${
+            rightElement ? "pr-16" : ""
           } ${
             error
-              ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500/30"
-              : "border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/30 dark:border-slate-700"
+              ? "border-[var(--accent-coral)] focus:border-[var(--accent-coral)] focus:ring-[var(--accent-coral)]/30"
+              : "border-[var(--border-subtle)] focus:border-[var(--accent-saffron)] focus:ring-[var(--accent-saffron)]/30"
           } ${className}`}
           {...rest}
         />
         {rightElement && (
-          <div className="absolute inset-y-0 right-1.5 flex items-center">
+          <div className="absolute inset-y-0 right-2 flex items-center">
             {rightElement}
           </div>
         )}
       </div>
-      {hint && !error && (
-        <p id={hintId} className="text-xs text-slate-600 dark:text-slate-400">
-          {hint}
+      {error && (
+        <p id={errorId} className="text-xs font-medium text-[var(--accent-coral-text)]">
+          {error}
         </p>
       )}
-      {error && (
-        <p id={errorId} role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
-          {error}
+      {hint && !error && (
+        <p id={hintId} className="text-xs text-[var(--text-muted)]">
+          {hint}
         </p>
       )}
     </div>

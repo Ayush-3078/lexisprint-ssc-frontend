@@ -29,16 +29,19 @@ export function AnalyticsPage() {
     data && data.totals.total_reviews === 0 && data.quiz_trend.length === 0;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-[var(--bg-canvas)] pb-24 text-[var(--text-primary)] md:pb-12">
       <AppHeader />
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+      <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:py-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-violet-text)]">
+              Memory &amp; Speed Telemetry
+            </p>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
               Learning Analytics
             </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
               Retention, recall speed, memory maturity, quiz trend, and weak words (IST).
             </p>
           </div>
@@ -50,10 +53,10 @@ export function AnalyticsPage() {
                 type="button"
                 aria-pressed={days === opt.value}
                 onClick={() => setDays(opt.value)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                className={`min-h-[38px] rounded-xl px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-saffron)] ${
                   days === opt.value
-                    ? "bg-indigo-600 text-white"
-                    : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                    ? "bg-[var(--accent-saffron)] text-[var(--text-on-saffron)]"
+                    : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]"
                 }`}
               >
                 {opt.label}

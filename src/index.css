@@ -3,31 +3,193 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-primary: #4f46e5;
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-danger: #ef4444;
+  --font-display: "Fraunces Variable", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Midnight Ink & Saffron — Light (Warm Editorial Paper) */
+:root {
+  --bg-canvas: #fbf7f0;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f3ede2;
+  --bg-hero: linear-gradient(135deg, #fffdf9 0%, #f6efe2 100%);
+
+  --border-subtle: #ded5c5;
+  --border-strong: #c6b9a3;
+
+  --text-primary: #121826;
+  --text-muted: #4b566b;
+  --text-on-saffron: #121826;
+
+  --accent-saffron: #ffb020;
+  --accent-saffron-hover: #f29d00;
+  --accent-saffron-shadow: #c27803;
+  --accent-saffron-text: #8f4e00;
+  --accent-saffron-soft: #fff2d6;
+
+  --accent-mint: #129472;
+  --accent-mint-text: #0b6e54;
+  --accent-mint-soft: #dff7ef;
+
+  --accent-coral: #d63c3c;
+  --accent-coral-text: #b32828;
+  --accent-coral-soft: #fde8e8;
+
+  --accent-violet: #6252db;
+  --accent-violet-text: #4c3dc2;
+  --accent-violet-soft: #ece9fe;
+
+  --shadow-card: 0 2px 10px -2px rgba(18, 24, 38, 0.06), 0 1px 3px rgba(18, 24, 38, 0.04);
+  --shadow-sheet: 0 -10px 32px rgba(18, 24, 38, 0.14);
+}
+
+/* Midnight Ink & Saffron — Dark (Deep Midnight Ink) */
+.dark {
+  --bg-canvas: #0b0f1a;
+  --bg-surface: #131a2b;
+  --bg-elevated: #1b243b;
+  --bg-hero: linear-gradient(135deg, #161f34 0%, #101626 100%);
+
+  --border-subtle: #26324d;
+  --border-strong: #37476d;
+
+  --text-primary: #f4f1ea;
+  --text-muted: #a8b3c7;
+  --text-on-saffron: #0b0f1a;
+
+  --accent-saffron: #ffb020;
+  --accent-saffron-hover: #ffbe44;
+  --accent-saffron-shadow: #b77500;
+  --accent-saffron-text: #ffb020;
+  --accent-saffron-soft: rgba(255, 176, 32, 0.14);
+
+  --accent-mint: #2dd4a7;
+  --accent-mint-text: #2dd4a7;
+  --accent-mint-soft: rgba(45, 212, 167, 0.14);
+
+  --accent-coral: #ff6b6b;
+  --accent-coral-text: #ff7a7a;
+  --accent-coral-soft: rgba(255, 107, 107, 0.14);
+
+  --accent-violet: #9587ff;
+  --accent-violet-text: #a79bff;
+  --accent-violet-soft: rgba(139, 124, 255, 0.16);
+
+  --shadow-card: 0 4px 20px -4px rgba(0, 0, 0, 0.45);
+  --shadow-sheet: 0 -12px 36px rgba(0, 0, 0, 0.65);
 }
 
 @layer base {
-  html {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     font-family: var(--font-sans);
+    min-height: 100%;
+  }
+
+  h1,
+  .font-display {
+    font-family: var(--font-display);
+    font-variation-settings: "opsz" 32;
   }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+/* Chunky Duolingo-inspired tactile pressable button */
+.btn-chunky {
+  box-shadow: 0 3px 0 0 var(--accent-saffron-shadow);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background-color 150ms ease;
+}
+
+.btn-chunky:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 0 var(--accent-saffron-shadow);
+}
+
+.btn-chunky:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 0 var(--accent-saffron-shadow);
+}
+
+/* Smooth sheet slide-up & pop transitions */
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes confetti-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 8px) scale(0.6) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx, 0px), var(--ty, -46px)) scale(1.05) rotate(var(--rot, 25deg));
+  }
+}
+
+.animate-sheet-up {
+  animation: sheet-up 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pop-in {
+  animation: pop-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.confetti-particle {
+  animation: confetti-rise 850ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Safe 3D flashcard flip utilities */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .btn-chunky,
+  .btn-chunky:hover:not(:disabled),
+  .btn-chunky:active:not(:disabled),
+  .animate-sheet-up,
+  .animate-pop-in,
+  .confetti-particle {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
   }
 }

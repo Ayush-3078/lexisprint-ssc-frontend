@@ -1,4 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "react-router";
+import { fetchPracticeHome } from "../api/endpoints";
 import {
   useAuth,
   useLogoutMutation,
@@ -6,23 +8,55 @@ import {
 } from "../features/auth/useAuth";
 import { Button } from "./Button";
 
-const NAV_ITEMS = [
-  { to: "/dashboard", label: "Dashboard" },
-  { to: "/quiz", label: "Quiz" },
-  { to: "/library", label: "Library" },
-  { to: "/leeches", label: "Leeches" },
-  { to: "/analytics", label: "Analytics" },
-  { to: "/settings", label: "Settings" },
+const DESKTOP_NAV_ITEMS = [
+  { to: "/dashboard", label: "Home", matchPrefix: ["/dashboard", "/home"] },
+  { to: "/practice", label: "Practice", matchPrefix: ["/practice"] },
+  { to: "/quiz", label: "Quiz", matchPrefix: ["/quiz"] },
+  { to: "/library", label: "Library", matchPrefix: ["/library"] },
+  {
+    to: "/progress",
+    label: "Progress",
+    matchPrefix: ["/progress", "/analytics", "/leeches"],
+  },
+  { to: "/settings", label: "Settings", matchPrefix: ["/settings"] },
 ];
 
+const MOBILE_TABS = [
+  { to: "/dashboard", label: "Home", icon: "⌂", matchPrefix: ["/dashboard", "/home"] },
+  { to: "/practice", label: "Practice", icon: "⚡", matchPrefix: ["/practice"] },
+  { to: "/quiz", label: "Quiz", icon: "⏱", matchPrefix: ["/quiz"] },
+  { to: "/library", label: "Library", icon: "▤", matchPrefix: ["/library"] },
+  {
+    to: "/progress",
+    label: "Progress",
+    icon: "◔",
+    matchPrefix: ["/progress", "/analytics", "/leeches"],
+  },
+];
+
+function isPathActive(pathname: string, prefixes: string[]) {
+  return prefixes.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
 export function AppHeader() {
-  const { user } = useAuth();
+  const { user, streak, isAuthenticated } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const logoutMutation = useLogoutMutation();
   const updatePrefs = useUpdatePreferencesMutation();
 
+  const homeQuery = useQuery({
+    queryKey: ["practice", "home"],
+    queryFn: fetchPracticeHome,
+    enabled: isAuthenticated,
+    staleTime: 30_000,
+  });
+
   const isDark = user?.preferences.dark_mode ?? false;
+  const liveXp = homeQuery.data?.xp_total ?? user?.xp_total ?? 0;
+  const liveStreak = homeQuery.data?.streak.current ?? streak?.current ?? 0;
 
   function handleToggleDark() {
     updatePrefs.mutate({ dark_mode: !isDark });
@@ -37,58 +71,130 @@ export function AppHeader() {
   }
 
   return (
-    <header className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-          <Link
-            to="/dashboard"
-            className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100"
-          >
-            LexiSprint SSC
-          </Link>
-          <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-1">
-            {NAV_ITEMS.map((item) => {
-              const active =
-                location.pathname === item.to ||
-                (item.to !== "/dashboard" && location.pathname.startsWith(item.to));
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  aria-current={active ? "page" : undefined}
-                  className={`rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                    active
-                      ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+    <>
+      <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-5">
+            <Link
+              to="/dashboard"
+              className="flex items-center gap-2 rounded-lg text-lg font-bold tracking-tight text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-saffron)]"
+            >
+              <span
+                aria-hidden="true"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-saffron)] text-sm font-black text-[var(--text-on-saffron)] shadow-xs"
+              >
+                ⚡
+              </span>
+              <span className="font-display">LexiSprint</span>
+              <span className="hidden text-xs font-semibold uppercase tracking-wider text-[var(--accent-saffron-text)] sm:inline">
+                SSC
+              </span>
+            </Link>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleToggleDark}
-            disabled={updatePrefs.isPending}
-            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-          >
-            {isDark ? "Light mode" : "Dark mode"}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleLogout}
-            isLoading={logoutMutation.isPending}
-          >
-            Logout
-          </Button>
+            <nav
+              aria-label="Primary navigation"
+              className="hidden items-center gap-1 lg:flex"
+            >
+              {DESKTOP_NAV_ITEMS.map((item) => {
+                const active = isPathActive(location.pathname, item.matchPrefix);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    aria-current={active ? "page" : undefined}
+                    className={`min-h-[38px] inline-flex items-center rounded-xl px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-saffron)] ${
+                      active
+                        ? "bg-[var(--accent-saffron-soft)] text-[var(--accent-saffron-text)]"
+                        : "text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {/* Live XP + Streak chips */}
+            <div className="hidden items-center gap-1.5 sm:flex">
+              <span
+                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full bg-[var(--accent-saffron-soft)] px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-[var(--accent-saffron-text)]"
+                title="Total XP"
+              >
+                <span aria-hidden="true">★</span>
+                <span>{liveXp} XP</span>
+              </span>
+              <span
+                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full bg-[var(--accent-coral-soft)] px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-[var(--accent-coral-text)]"
+                title="Current study streak"
+              >
+                <span aria-hidden="true">🔥</span>
+                <span>{liveStreak}d</span>
+              </span>
+            </div>
+
+            <Link
+              to="/settings"
+              className="inline-flex min-h-[38px] items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] lg:hidden"
+              aria-label="Settings"
+            >
+              ⚙
+            </Link>
+
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleToggleDark}
+              disabled={updatePrefs.isPending}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            >
+              <span aria-hidden="true">{isDark ? "☀" : "🌙"}</span>
+              <span className="hidden lg:inline">
+                {isDark ? "Light mode" : "Dark mode"}
+              </span>
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleLogout}
+              isLoading={logoutMutation.isPending}
+            >
+              Logout
+            </Button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Mobile & tablet bottom tab bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md lg:hidden"
+      >
+        <div className="grid grid-cols-5 gap-1 px-1 py-1.5">
+          {MOBILE_TABS.map((tab) => {
+            const active = isPathActive(location.pathname, tab.matchPrefix);
+            return (
+              <Link
+                key={tab.to}
+                to={tab.to}
+                aria-current={active ? "page" : undefined}
+                className={`flex min-h-[44px] flex-col items-center justify-center rounded-xl px-1 py-1 text-[11px] font-semibold transition-colors ${
+                  active
+                    ? "bg-[var(--accent-saffron-soft)] text-[var(--accent-saffron-text)]"
+                    : "text-[var(--text-muted)]"
+                }`}
+              >
+                <span aria-hidden="true" className="text-base leading-none">
+                  {tab.icon}
+                </span>
+                <span className="mt-0.5 truncate">{tab.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </>
   );
 }

@@ -13,14 +13,25 @@ import { ErrorMessage } from "../../components/ErrorMessage";
 import { Input } from "../../components/Input";
 import { STUDY_SUMMARY_QUERY_KEY } from "../../lib/queryClient";
 import { useAuth, useUpdatePreferencesMutation } from "../auth/useAuth";
+import {
+  DAILY_XP_PRESETS,
+  resolveDisplayName,
+  setStoredDisplayName,
+} from "../practice/trackMeta";
 
 export function SettingsPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const updatePrefs = useUpdatePreferencesMutation();
 
+  const [displayName, setDisplayName] = useState<string>(() =>
+    resolveDisplayName(user?.id, user?.display_name ?? user?.name),
+  );
   const [targetExam, setTargetExam] = useState<TargetExam>(
     user?.preferences.target_exam ?? "both",
+  );
+  const [dailyGoalXp, setDailyGoalXp] = useState<string>(
+    String(user?.preferences.daily_goal_xp ?? 50),
   );
   const [dailyNewLimit, setDailyNewLimit] = useState<string>(
     String(user?.preferences.daily_new_limit ?? 20),
@@ -42,7 +53,9 @@ export function SettingsPage() {
 
   useEffect(() => {
     if (!user) return;
+    setDisplayName(resolveDisplayName(user.id, user.display_name || user.name));
     setTargetExam(user.preferences.target_exam);
+    setDailyGoalXp(String(user.preferences.daily_goal_xp ?? 50));
     setDailyNewLimit(String(user.preferences.daily_new_limit));
     setDesiredRetention(user.preferences.desired_retention.toFixed(2));
     setDarkMode(user.preferences.dark_mode);
@@ -52,6 +65,12 @@ export function SettingsPage() {
     e.preventDefault();
     setSavedMsg(null);
     setFieldError(null);
+
+    const parsedGoal = Number(dailyGoalXp);
+    if (!Number.isInteger(parsedGoal) || parsedGoal < 20 || parsedGoal > 200) {
+      setFieldError("Daily XP goal must be a whole number between 20 and 200.");
+      return;
+    }
 
     const parsedLimit = Number(dailyNewLimit);
     if (!Number.isInteger(parsedLimit) || parsedLimit < 5 || parsedLimit > 50) {
@@ -69,9 +88,14 @@ export function SettingsPage() {
       return;
     }
 
+    if (displayName.trim()) {
+      setStoredDisplayName(user?.id, displayName.trim());
+    }
+
     updatePrefs.mutate(
       {
         target_exam: targetExam,
+        daily_goal_xp: parsedGoal,
         daily_new_limit: parsedLimit,
         desired_retention: Math.round(parsedRetention * 100) / 100,
         dark_mode: darkMode,
@@ -79,7 +103,8 @@ export function SettingsPage() {
       {
         onSuccess: () => {
           setSavedMsg("Settings saved. Retention changes apply to future scheduling.");
-          queryClient.invalidateQueries({ queryKey: STUDY_SUMMARY_QUERY_KEY });
+          void queryClient.invalidateQueries({ queryKey: STUDY_SUMMARY_QUERY_KEY });
+          void queryClient.invalidateQueries({ queryKey: ["practice", "home"] });
         },
       },
     );
@@ -110,9 +135,9 @@ export function SettingsPage() {
       const parsed: unknown = JSON.parse(text);
       const res = await importAnalyticsBackup(parsed);
       setImportResult(res);
-      queryClient.invalidateQueries({ queryKey: STUDY_SUMMARY_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: ["analytics"] });
-      queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
+      void queryClient.invalidateQueries({ queryKey: STUDY_SUMMARY_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: ["analytics"] });
+      void queryClient.invalidateQueries({ queryKey: ["auth", "me"] });
     } catch (err) {
       setImportError(err);
     } finally {
@@ -121,30 +146,33 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-[var(--bg-canvas)] pb-24 text-[var(--text-primary)] md:pb-12">
       <AppHeader />
 
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+      <main className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:py-8">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-saffron-text)]">
+            Account &amp; Calibration
+          </p>
+          <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
             Settings &amp; Data Portability
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            Tune daily pace, FSRS target retention, theme, or export/restore your JSON backup.
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
+            Tune daily XP habit, FSRS target retention, theme, or export/restore your JSON backup.
           </p>
         </div>
 
         <Card>
           <form onSubmit={handleSavePreferences} noValidate className="space-y-5">
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-              Study &amp; FSRS Preferences
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+              Study, Practice &amp; FSRS Preferences
             </h2>
 
             <ErrorMessage error={updatePrefs.error} />
             {fieldError && (
               <div
                 role="alert"
-                className="rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-900 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200"
+                className="rounded-xl border border-[var(--accent-coral)] bg-[var(--accent-coral-soft)] px-3.5 py-2.5 text-sm text-[var(--accent-coral-text)]"
               >
                 {fieldError}
               </div>
@@ -152,16 +180,25 @@ export function SettingsPage() {
             {savedMsg && (
               <div
                 role="status"
-                className="rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
+                className="rounded-xl border border-[var(--accent-mint)] bg-[var(--accent-mint-soft)] px-3.5 py-2.5 text-sm text-[var(--accent-mint-text)]"
               >
                 {savedMsg}
               </div>
             )}
 
+            <Input
+              label="Display name"
+              type="text"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              maxLength={60}
+              hint="Used in your Home greeting."
+            />
+
             <div>
               <label
                 htmlFor="settings-target-exam"
-                className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+                className="block text-sm font-medium text-[var(--text-primary)]"
               >
                 Target exam
               </label>
@@ -169,12 +206,40 @@ export function SettingsPage() {
                 id="settings-target-exam"
                 value={targetExam}
                 onChange={(e) => setTargetExam(e.target.value as TargetExam)}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--accent-saffron)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-saffron)]/30"
               >
                 <option value="tier1">SSC CGL Tier 1</option>
                 <option value="tier2">SSC CGL Tier 2</option>
                 <option value="both">Both Tier 1 &amp; Tier 2</option>
               </select>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-2">
+                {DAILY_XP_PRESETS.map((preset) => (
+                  <button
+                    key={preset.xp}
+                    type="button"
+                    onClick={() => setDailyGoalXp(String(preset.xp))}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                      Number(dailyGoalXp) === preset.xp
+                        ? "bg-[var(--accent-saffron)] text-[var(--text-on-saffron)]"
+                        : "border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]"
+                    }`}
+                  >
+                    {preset.label} ({preset.xp})
+                  </button>
+                ))}
+              </div>
+              <Input
+                label="Daily XP goal (20–200)"
+                type="number"
+                min={20}
+                max={200}
+                value={dailyGoalXp}
+                onChange={(e) => setDailyGoalXp(e.target.value)}
+                hint="Practice Arena XP target for each day."
+              />
             </div>
 
             <Input
@@ -184,13 +249,13 @@ export function SettingsPage() {
               max={50}
               value={dailyNewLimit}
               onChange={(e) => setDailyNewLimit(e.target.value)}
-              hint="New words/idioms introduced each IST day."
+              hint="New words/idioms introduced in Daily FSRS Review each IST day."
             />
 
             <div>
               <label
                 htmlFor="settings-retention"
-                className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+                className="block text-sm font-medium text-[var(--text-primary)]"
               >
                 Desired retention ({desiredRetention})
               </label>
@@ -203,7 +268,7 @@ export function SettingsPage() {
                   step={0.01}
                   value={desiredRetention}
                   onChange={(e) => setDesiredRetention(e.target.value)}
-                  className="h-2 w-full cursor-pointer accent-indigo-600"
+                  className="h-2 w-full cursor-pointer accent-[var(--accent-saffron)]"
                 />
                 <input
                   type="number"
@@ -213,22 +278,22 @@ export function SettingsPage() {
                   step={0.01}
                   value={desiredRetention}
                   onChange={(e) => setDesiredRetention(e.target.value)}
-                  className="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="min-h-[40px] w-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-sm text-[var(--text-primary)]"
                 />
               </div>
-              <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">
+              <p className="mt-1.5 text-xs text-[var(--text-muted)]">
                 Trade-off: Higher retention (0.93–0.97) boosts exam recall but creates shorter
                 intervals and more daily reviews; lower retention (0.80–0.86) cuts workload. Changes
                 affect future reviews only.
               </p>
             </div>
 
-            <label className="flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 p-3.5 dark:border-slate-700">
+            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 p-3.5">
               <span>
-                <span className="block text-sm font-medium text-slate-900 dark:text-slate-100">
+                <span className="block text-sm font-medium text-[var(--text-primary)]">
                   Dark mode
                 </span>
-                <span className="block text-xs text-slate-600 dark:text-slate-300">
+                <span className="block text-xs text-[var(--text-muted)]">
                   Persisted to your account across devices and reloads.
                 </span>
               </span>
@@ -236,7 +301,7 @@ export function SettingsPage() {
                 type="checkbox"
                 checked={darkMode}
                 onChange={(e) => setDarkMode(e.target.checked)}
-                className="h-4 w-4 accent-indigo-600"
+                className="h-4 w-4 accent-[var(--accent-saffron)]"
               />
             </label>
 
@@ -248,10 +313,10 @@ export function SettingsPage() {
 
         <Card className="space-y-5">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
               Export &amp; Restore Progress
             </h2>
-            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
               Download your complete FSRS progress, review logs, quiz history, and preferences as
               JSON, or restore from a previous backup.
             </p>
@@ -263,7 +328,7 @@ export function SettingsPage() {
           {importResult && (
             <div
               role="status"
-              className="rounded-lg border border-emerald-300 bg-emerald-50 p-3.5 text-xs text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
+              className="rounded-xl border border-[var(--accent-mint)] bg-[var(--accent-mint-soft)] p-3.5 text-xs text-[var(--accent-mint-text)]"
             >
               <p className="font-semibold">Backup imported successfully:</p>
               <p className="mt-1">
@@ -272,7 +337,7 @@ export function SettingsPage() {
                 {importResult.imported.quiz_sessions_added}
               </p>
               {importResult.skipped_unknown_slugs.length > 0 && (
-                <p className="mt-1 text-amber-800 dark:text-amber-300">
+                <p className="mt-1 text-[var(--accent-saffron-text)]">
                   Skipped unknown slugs: {importResult.skipped_unknown_slugs.join(", ")}
                 </p>
               )}
@@ -284,7 +349,7 @@ export function SettingsPage() {
               Export Data (JSON)
             </Button>
 
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 focus-within:ring-2 focus-within:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] focus-within:ring-2 focus-within:ring-[var(--accent-saffron)]">
               <span>{importing ? "Importing..." : "Import Backup JSON"}</span>
               <input
                 type="file"

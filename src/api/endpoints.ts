@@ -5,6 +5,11 @@ import type {
   AuthPayload,
   HealthStatus,
   LeechListResponse,
+  PracticeAnswerResponse,
+  PracticeHomeResponse,
+  PracticeMistakeListResponse,
+  PracticeNextResponse,
+  PracticeTrack,
   Preferences,
   QuizHistoryResponse,
   QuizMode,
@@ -17,6 +22,7 @@ import type {
   StudyQueueResponse,
   StudySummary,
   TargetExam,
+  TrackSummary,
   VocabItemDetail,
   VocabLibraryResponse,
 } from "./types";
@@ -66,6 +72,7 @@ export interface UpdatePreferencesPayload {
   daily_new_limit?: number;
   daily_review_limit?: number;
   desired_retention?: number;
+  daily_goal_xp?: number;
   dark_mode?: boolean;
   onboarding_completed?: boolean;
 }
@@ -246,3 +253,62 @@ export function importAnalyticsBackup(
     body: payload,
   });
 }
+
+export function fetchPracticeHome(): Promise<PracticeHomeResponse> {
+  return apiFetch<PracticeHomeResponse>("/api/practice/home/");
+}
+
+export function fetchPracticeTracks(): Promise<{ tracks: TrackSummary[] }> {
+  return apiFetch<{ tracks: TrackSummary[] }>("/api/practice/tracks/");
+}
+
+export function fetchPracticeNext(payload: {
+  track: PracticeTrack;
+  count?: number;
+  exclude_ids?: number[];
+  mistakes_only?: boolean;
+}): Promise<PracticeNextResponse> {
+  return apiFetch<PracticeNextResponse>("/api/practice/next/", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function submitPracticeAnswer(payload: {
+  question_id: number;
+  selected_index: number | null;
+  time_ms: number;
+  combo: number;
+}): Promise<PracticeAnswerResponse> {
+  return apiFetch<PracticeAnswerResponse>("/api/practice/answer/", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function fetchPracticeMistakes(params: {
+  track?: PracticeTrack | "";
+  page?: number;
+  page_size?: number;
+}): Promise<PracticeMistakeListResponse> {
+  const qs = new URLSearchParams();
+  if (params.track) qs.set("track", params.track);
+  if (params.page) qs.set("page", String(params.page));
+  if (params.page_size) qs.set("page_size", String(params.page_size));
+  const query = qs.toString();
+  return apiFetch<PracticeMistakeListResponse>(
+    `/api/practice/mistakes/${query ? `?${query}` : ""}`,
+  );
+}
+
+export function clearPracticeMistake(
+  itemId: number,
+  track?: PracticeTrack,
+): Promise<{ item_id: number; track: string; cleared_count: number }> {
+  const qs = track ? `?track=${encodeURIComponent(track)}` : "";
+  return apiFetch<{ item_id: number; track: string; cleared_count: number }>(
+    `/api/practice/mistakes/${itemId}/clear/${qs}`,
+    { method: "POST" },
+  );
+}
+

@@ -3,12 +3,15 @@ import type { ReactNode } from "react";
 interface CardProps {
   children: ReactNode;
   className?: string;
+  noPadding?: boolean;
 }
 
-export function Card({ children, className = "" }: CardProps) {
+export function Card({ children, className = "", noPadding = false }: CardProps) {
   return (
     <div
-      className={`rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 ${className}`}
+      className={`rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] ${
+        noPadding ? "" : "p-5 sm:p-6"
+      } ${className}`}
     >
       {children}
     </div>

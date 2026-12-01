@@ -49,13 +49,22 @@ test.describe.serial("LexiSprint SSC Full Browser E2E", () => {
     await page.getByRole("button", { name: /Create account/i }).click();
 
     await expect(page).toHaveURL(/\/onboarding$/);
-    await page.getByLabel(/SSC CGL Tier 1/i).check();
-    await page.getByLabel(/Or custom daily limit/i).fill("5");
-    await page.getByRole("button", { name: /Save & continue to Dashboard/i }).click();
+    await page.getByLabel(/SSC CGL Tier 1/i).check({ force: true });
+    await page.getByRole("button", { name: /Start my LexiSprint/i }).click();
 
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByRole("heading", { name: /Welcome back, E2E Aspirant/i })).toBeVisible();
-    await expect(page.getByText(/Start Daily Session \(0 due · 5 new\)/i)).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Good (morning|afternoon|evening), E2E Aspirant/i }),
+    ).toBeVisible();
+
+    // Set daily_new_limit = 5 in Settings so Test 2 completes a 5-card queue
+    await page.goto("/settings");
+    await page.getByLabel(/Daily new-card limit/i).fill("5");
+    await page.getByRole("button", { name: /Save Preferences/i }).click();
+    await expect(page.getByText(/Settings saved/i)).toBeVisible();
+
+    await page.goto("/dashboard");
+    await expect(page.getByRole("link", { name: /5 reviews due/i })).toBeVisible();
 
     await context.storageState({ path: STORAGE_STATE_PATH });
     await context.close();
@@ -139,7 +148,7 @@ test.describe.serial("LexiSprint SSC Full Browser E2E", () => {
 
     await page.getByRole("link", { name: /Back to dashboard/i }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByText(/Start Daily Session \(0 due · 0 new\)/i)).toBeVisible();
+    await expect(page.getByRole("link", { name: /0 reviews due/i })).toBeVisible();
 
     await context.storageState({ path: STORAGE_STATE_PATH });
     await context.close();

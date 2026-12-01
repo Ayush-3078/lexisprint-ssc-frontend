@@ -47,7 +47,7 @@ export function ErrorMessage({ error, className = "" }: ErrorMessageProps) {
     <div
       role="alert"
       aria-live="polite"
-      className={`rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-200 ${className}`}
+      className={`rounded-xl border border-[var(--accent-coral)]/50 bg-[var(--accent-coral-soft)] px-4 py-3 text-sm text-[var(--accent-coral-text)] ${className}`}
     >
       {messages.length === 1 ? (
         <p>{messages[0]}</p>

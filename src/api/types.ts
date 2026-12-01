@@ -5,6 +5,7 @@ export interface Preferences {
   daily_new_limit: number;
   daily_review_limit: number;
   desired_retention: number;
+  daily_goal_xp: number;
   dark_mode: boolean;
   onboarding_completed: boolean;
   created_at: string;
@@ -15,6 +16,8 @@ export interface User {
   id: number;
   email: string;
   name: string;
+  display_name: string;
+  xp_total: number;
   preferences: Preferences;
 }
 
@@ -208,11 +211,15 @@ export interface VocabLibraryItem {
   phonetic: string;
   part_of_speech: string;
   meaning: string;
+  simple_explanation: string;
   hindi_gloss: string;
   synonyms: string[];
   antonyms: string[];
   example_sentence: string;
+  example_sentences: string[];
   mnemonic: string;
+  usage_note: string;
+  emoji: string;
   difficulty: number;
   pyq_tags: PyqTag[];
   user_progress: VocabUserProgress | null;
@@ -328,6 +335,136 @@ export interface AnalyticsImportResponse {
     quiz_sessions_added: number;
   };
   skipped_unknown_slugs: string[];
+}
+
+export type PracticeTrack = "synonyms" | "antonyms" | "ows" | "idioms";
+
+export type PracticeQuestionType =
+  | "find_synonym"
+  | "find_antonym"
+  | "ows_word"
+  | "idiom_meaning";
+
+export interface LevelInfo {
+  level: number;
+  xp_into_level: number;
+  xp_for_next_level: number;
+  next_level_threshold: number;
+  xp_to_next_level: number;
+}
+
+export interface TrackSummary {
+  track: PracticeTrack;
+  label: string;
+  total_items: number;
+  seen_items: number;
+  mastered_items: number;
+  mistakes_count: number;
+  accuracy: number | null;
+  can_start: boolean;
+  min_pool_message: string;
+}
+
+export interface WeekActivityDay {
+  date: string;
+  xp: number;
+  answered_count: number;
+}
+
+export interface WordOfTheDay {
+  id: number;
+  item_type: VocabItemType;
+  headword: string;
+  meaning: string;
+  emoji: string;
+  simple_explanation: string;
+  example_sentence: string;
+}
+
+export interface PracticeHomeResponse {
+  display_name: string;
+  xp_total: number;
+  level: LevelInfo;
+  daily_goal_xp: number;
+  today_xp: number;
+  goal_reached: boolean;
+  streak: StreakStats;
+  week_activity: WeekActivityDay[];
+  tracks: TrackSummary[];
+  mistakes_total: number;
+  word_of_the_day: WordOfTheDay | null;
+  suggested_next_track: PracticeTrack;
+}
+
+export interface PracticeQuestionPrompt {
+  id: number;
+  item_id: number;
+  track: PracticeTrack;
+  question_type: PracticeQuestionType;
+  prompt: string;
+  options: string[];
+  emoji: string;
+  in_mistake_bank: boolean;
+}
+
+export interface PracticeNextResponse {
+  track: PracticeTrack;
+  questions: PracticeQuestionPrompt[];
+}
+
+export interface PracticeFeedbackBlock {
+  item_id: number;
+  headword: string;
+  emoji: string;
+  meaning: string;
+  simple_explanation: string;
+  hindi_gloss: string;
+  example_sentences: string[];
+  mnemonic: string;
+  usage_note: string;
+  synonyms: string[];
+  antonyms: string[];
+  distractor_explanation: string;
+}
+
+export interface PracticeAnswerResponse {
+  question_id: number;
+  already_answered: boolean;
+  correct: boolean;
+  correct_index: number;
+  selected_index: number | null;
+  feedback: PracticeFeedbackBlock;
+  xp_gained: number;
+  xp_total: number;
+  level: LevelInfo;
+  level_up: boolean;
+  today_xp: number;
+  goal_just_reached: boolean;
+  mastery_level_before: number;
+  mastery_level_after: number;
+  in_mistake_bank_after: boolean;
+  streak: StreakStats;
+}
+
+export interface PracticeMistakeItem {
+  item_id: number;
+  track: PracticeTrack;
+  headword: string;
+  item_type: VocabItemType;
+  emoji: string;
+  meaning: string;
+  simple_explanation: string;
+  wrong_count: number;
+  correct_streak: number;
+  mastery_level: number;
+  last_wrong_at: string | null;
+}
+
+export interface PracticeMistakeListResponse {
+  count: number;
+  page: number;
+  page_size: number;
+  results: PracticeMistakeItem[];
 }
 
 export type ErrorDetails = Record<string, string[]> | string[] | null;

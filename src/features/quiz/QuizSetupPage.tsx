@@ -75,16 +75,19 @@ export function QuizSetupPage() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-[var(--bg-canvas)] pb-24 text-[var(--text-primary)] md:pb-12">
       <AppHeader />
 
-      <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
+      <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:py-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-saffron-text)]">
+              Exam Simulation
+            </p>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
               Timed SSC Quiz
             </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
               Server-timed, server-graded MCQ drills with official SSC CGL marking schemes.
             </p>
           </div>

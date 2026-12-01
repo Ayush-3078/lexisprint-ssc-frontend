@@ -77,20 +77,23 @@ export function LibraryPage() {
   const totalPages = data ? Math.max(1, Math.ceil(data.count / data.page_size)) : 1;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-[var(--bg-canvas)] pb-24 text-[var(--text-primary)] md:pb-12">
       <AppHeader />
 
-      <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
+      <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:py-8">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-saffron-text)]">
+            Dictionary &amp; Search
+          </p>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             Vocabulary &amp; Idioms Library
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Search English words, typos, synonyms, antonyms, or Hindi glosses.
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
+            Search English words, typos, synonyms, antonyms, one-word substitutions, or Hindi glosses.
           </p>
         </div>
 
-        <Card className="space-y-4 p-4 sm:p-5">
+        <Card className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-[1fr_180px_140px]">
             <div>
               <label htmlFor="lib-search" className="sr-only">
@@ -108,7 +111,7 @@ export function LibraryPage() {
                   }
                 }}
                 placeholder="Search word, meaning, synonym, or हिंदी..."
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-saffron)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-saffron)]/30"
               />
             </div>
 
@@ -119,11 +122,12 @@ export function LibraryPage() {
                 setItemType(e.target.value);
                 setPage(1);
               }}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              className="min-h-[44px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
             >
               <option value="all">All types</option>
               <option value="synonym">Synonym</option>
               <option value="antonym">Antonym</option>
+              <option value="ows">One-Word Substitution</option>
               <option value="idiom">Idiom &amp; Phrase</option>
             </select>
 
@@ -134,7 +138,7 @@ export function LibraryPage() {
                 setDifficulty(e.target.value);
                 setPage(1);
               }}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              className="min-h-[44px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)]"
             >
               <option value="all">Any difficulty</option>
               {[1, 2, 3, 4, 5].map((d) => (
@@ -146,7 +150,7 @@ export function LibraryPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-xs">
-            <label className="inline-flex cursor-pointer items-center gap-1.5 text-slate-700 dark:text-slate-300">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[var(--text-primary)]">
               <input
                 type="checkbox"
                 checked={bookmarkedOnly}
@@ -154,10 +158,11 @@ export function LibraryPage() {
                   setBookmarkedOnly(e.target.checked);
                   setPage(1);
                 }}
+                className="accent-[var(--accent-saffron)]"
               />
               Bookmarked only
             </label>
-            <label className="inline-flex cursor-pointer items-center gap-1.5 text-slate-700 dark:text-slate-300">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[var(--text-primary)]">
               <input
                 type="checkbox"
                 checked={leechOnly}
@@ -165,6 +170,7 @@ export function LibraryPage() {
                   setLeechOnly(e.target.checked);
                   setPage(1);
                 }}
+                className="accent-[var(--accent-saffron)]"
               />
               Leeches only
             </label>
@@ -177,7 +183,7 @@ export function LibraryPage() {
                 setPage(1);
               }}
               placeholder="PYQ year/tier (e.g. 2023)"
-              className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              className="min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
           </div>
         </Card>

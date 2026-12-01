@@ -7,6 +7,7 @@ import { AppRoutes } from "../App";
 import type {
   AnalyticsOverview,
   AuthPayload,
+  PracticeHomeResponse,
   QuizSessionInProgress,
   QuizSessionResult,
   StudyQueueResponse,
@@ -22,11 +23,14 @@ const AUTH_USER: AuthPayload = {
     id: 1,
     email: "aarav@example.com",
     name: "Aarav",
+    display_name: "Aarav",
+    xp_total: 50,
     preferences: {
       target_exam: "both",
       daily_new_limit: 20,
       daily_review_limit: 100,
       desired_retention: 0.9,
+      daily_goal_xp: 50,
       dark_mode: false,
       onboarding_completed: true,
       created_at: "2026-12-01T00:00:00Z",
@@ -148,11 +152,15 @@ const LIBRARY_RESP: VocabLibraryResponse = {
       phonetic: "",
       part_of_speech: "adj",
       meaning: "Stubbornly refusing to change.",
+      simple_explanation: "Refusing to give in even when asked nicely.",
       hindi_gloss: "ज़िद्दी",
       synonyms: ["adamant"],
       antonyms: ["compliant"],
       example_sentence: "An obdurate stance.",
+      example_sentences: ["An obdurate stance kept talks stalled."],
       mnemonic: "hard",
+      usage_note: "",
+      emoji: "🪨",
       difficulty: 3,
       pyq_tags: [],
       user_progress: {
@@ -271,6 +279,41 @@ function stubApi({ authenticated = true }: { authenticated?: boolean } = {}) {
       if (url === "/api/study/summary/") {
         return new Response(JSON.stringify(SUMMARY), { status: 200, headers: { "Content-Type": "application/json" } });
       }
+      if (url === "/api/practice/home/") {
+        const home: PracticeHomeResponse = {
+          display_name: "Aarav",
+          xp_total: 50,
+          level: {
+            level: 0,
+            xp_into_level: 50,
+            xp_for_next_level: 100,
+            next_level_threshold: 100,
+            xp_to_next_level: 50,
+          },
+          daily_goal_xp: 50,
+          today_xp: 20,
+          goal_reached: false,
+          streak: { current: 3, longest: 5, last_study_date: "2026-12-01" },
+          week_activity: [{ date: "2026-12-01", xp: 20, answered_count: 2 }],
+          tracks: [
+            {
+              track: "synonyms",
+              label: "Synonyms",
+              total_items: 20,
+              seen_items: 5,
+              mastered_items: 2,
+              mistakes_count: 0,
+              accuracy: 90,
+              can_start: true,
+              min_pool_message: "",
+            },
+          ],
+          mistakes_total: 0,
+          word_of_the_day: null,
+          suggested_next_track: "synonyms",
+        };
+        return new Response(JSON.stringify(home), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
       if (url.startsWith("/api/study/queue/")) {
         return new Response(JSON.stringify(STUDY_QUEUE), { status: 200, headers: { "Content-Type": "application/json" } });
       }
@@ -332,7 +375,7 @@ describe("Accessibility (axe-core), Analytics, Settings, Reset, and ErrorBoundar
 
     stubApi({ authenticated: true });
     const protectedRoutes = [
-      { path: "/dashboard", waitText: /Welcome back, Aarav/i },
+      { path: "/dashboard", waitText: /Good (morning|afternoon|evening), Aarav/i },
       { path: "/quiz/77", waitText: /Select the word most similar/i },
       { path: "/quiz/88/result", waitText: /Tier 1 English — Results/i },
       { path: "/library", waitText: /Vocabulary & Idioms Library/i },
