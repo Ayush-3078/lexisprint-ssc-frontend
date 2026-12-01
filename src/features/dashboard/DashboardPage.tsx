@@ -5,7 +5,7 @@ import { AppHeader } from "../../components/AppHeader";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { ErrorMessage } from "../../components/ErrorMessage";
-import { Spinner } from "../../components/Spinner";
+import { SkeletonGrid } from "../../components/Skeleton";
 import { StatTile } from "../../components/StatTile";
 import { STUDY_SUMMARY_QUERY_KEY } from "../../lib/queryClient";
 import { useAuth } from "../auth/useAuth";
@@ -45,9 +45,7 @@ export function DashboardPage() {
         {summaryQuery.isError && <ErrorMessage error={summaryQuery.error} />}
 
         {summaryQuery.isLoading ? (
-          <div className="flex items-center justify-center py-12 text-indigo-600 dark:text-indigo-400">
-            <Spinner size="lg" label="Loading study summary" />
-          </div>
+          <SkeletonGrid count={6} />
         ) : (
           <>
             <section

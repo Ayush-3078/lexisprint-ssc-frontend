@@ -259,6 +259,77 @@ export interface HealthStatus {
   db: "up" | "down";
 }
 
+export type StudyMode = "leech" | "bookmarked" | "weak";
+
+export interface AnalyticsOverview {
+  window_days: 30 | 90 | 365;
+  totals: {
+    total_reviews: number;
+    window_reviews: number;
+    total_study_days: number;
+    current_streak: number;
+    longest_streak: number;
+  };
+  reviews_per_day: Array<{ date: string; count: number }>;
+  study_days_calendar: Array<{ date: string; count: number }>;
+  true_retention: {
+    overall: number | null;
+    total_review_state_reviews: number;
+    by_item_type: Array<{ item_type: VocabItemType; retention: number; total: number }>;
+  };
+  reaction_ms: {
+    overall_avg: number | null;
+    overall_median: number | null;
+    per_day: Array<{ date: string; avg_ms: number; median_ms: number; count: number }>;
+    per_item_type: Array<{
+      item_type: VocabItemType;
+      avg_ms: number;
+      median_ms: number;
+      count: number;
+    }>;
+  };
+  rating_distribution: Array<{ rating: number; label: string; count: number }>;
+  maturity: {
+    new: number;
+    learning: number;
+    young: number;
+    mature: number;
+    total_active: number;
+  };
+  due_forecast: Array<{ date: string; due_count: number }>;
+  quiz_trend: Array<{
+    session_id: number;
+    date: string;
+    preset_code: string;
+    mode: string;
+    score: number;
+    max_score: number;
+    score_percentage: number;
+    accuracy: number;
+  }>;
+  weakest_items: Array<{
+    item_id: number;
+    headword: string;
+    item_type: VocabItemType;
+    meaning: string;
+    lapses: number;
+    is_leech: boolean;
+    quiz_attempts: number;
+    quiz_accuracy: number | null;
+    reason: string;
+  }>;
+}
+
+export interface AnalyticsImportResponse {
+  imported: {
+    preferences_updated: boolean;
+    progress_upserted: number;
+    review_logs_added: number;
+    quiz_sessions_added: number;
+  };
+  skipped_unknown_slugs: string[];
+}
+
 export type ErrorDetails = Record<string, string[]> | string[] | null;
 
 export interface BackendErrorResponse {

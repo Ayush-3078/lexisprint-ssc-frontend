@@ -155,8 +155,8 @@ export function QuizResultPage() {
                   onClick={() => setFilter(tab)}
                   className={`rounded-md px-3 py-1.5 text-xs font-semibold capitalize ${
                     filter === tab
-                      ? "bg-indigo-600 text-white dark:bg-indigo-500"
-                      : "border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                      ? "bg-indigo-600 text-white dark:bg-indigo-600"
+                      : "border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                   }`}
                 >
                   {tab}

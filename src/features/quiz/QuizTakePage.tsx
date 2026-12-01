@@ -333,7 +333,7 @@ export function QuizTakePage() {
                     <span
                       className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-mono text-xs font-bold ${
                         isSelected
-                          ? "bg-indigo-600 text-white dark:bg-indigo-500"
+                          ? "bg-indigo-600 text-white dark:bg-indigo-600"
                           : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                       }`}
                     >

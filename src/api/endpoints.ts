@@ -1,5 +1,7 @@
 import { apiFetch } from "./client";
 import type {
+  AnalyticsImportResponse,
+  AnalyticsOverview,
   AuthPayload,
   HealthStatus,
   LeechListResponse,
@@ -11,6 +13,7 @@ import type {
   QuizSessionResult,
   ReviewRating,
   ReviewSubmitResponse,
+  StudyMode,
   StudyQueueResponse,
   StudySummary,
   TargetExam,
@@ -82,7 +85,7 @@ export function fetchStudySummary(): Promise<StudySummary> {
 
 export function fetchStudyQueue(
   limit = 50,
-  mode?: "leech" | "bookmarked",
+  mode?: StudyMode,
 ): Promise<StudyQueueResponse> {
   const params = new URLSearchParams({ limit: String(limit) });
   if (mode) {
@@ -198,4 +201,48 @@ export function toggleStudyBookmark(
     `/api/study/items/${itemId}/bookmark/`,
     { method: "POST" },
   );
+}
+
+export function resetStudyItemProgress(
+  itemId: number,
+): Promise<{ item_id: number; reset: boolean; user_progress: null }> {
+  return apiFetch<{ item_id: number; reset: boolean; user_progress: null }>(
+    `/api/study/items/${itemId}/reset/`,
+    { method: "POST" },
+  );
+}
+
+export function fetchAnalyticsOverview(
+  days: 30 | 90 | 365 = 30,
+): Promise<AnalyticsOverview> {
+  return apiFetch<AnalyticsOverview>(`/api/analytics/overview/?days=${days}`);
+}
+
+export async function downloadAnalyticsExport(): Promise<void> {
+  const res = await fetch("/api/analytics/export/", {
+    method: "GET",
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) {
+    throw new Error(`Export failed with HTTP ${res.status}`);
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `lexisprint-export-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+export function importAnalyticsBackup(
+  payload: unknown,
+): Promise<AnalyticsImportResponse> {
+  return apiFetch<AnalyticsImportResponse>("/api/analytics/import/", {
+    method: "POST",
+    body: payload,
+  });
 }

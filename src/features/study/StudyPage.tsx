@@ -38,7 +38,10 @@ export function StudyPage() {
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const rawMode = searchParams.get("mode");
-  const studyMode = rawMode === "leech" || rawMode === "bookmarked" ? rawMode : undefined;
+  const studyMode =
+    rawMode === "leech" || rawMode === "bookmarked" || rawMode === "weak"
+      ? rawMode
+      : undefined;
 
   const [state, dispatch] = useReducer(studySessionReducer, INITIAL_SESSION_STATE);
   const [sessionSeed, setSessionSeed] = useState(0);
@@ -344,7 +347,11 @@ export function StudyPage() {
             )}
             {studyMode && (
               <span className="rounded-md bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-                {studyMode === "leech" ? "Leech Rehab" : "Bookmarks"}
+                {studyMode === "leech"
+                  ? "Leech Rehab"
+                  : studyMode === "weak"
+                    ? "Weak Items"
+                    : "Bookmarks"}
               </span>
             )}
           </div>

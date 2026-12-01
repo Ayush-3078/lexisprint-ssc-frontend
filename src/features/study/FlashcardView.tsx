@@ -265,7 +265,7 @@ export function FlashcardView({
                 type="button"
                 disabled={ratingDisabled}
                 onClick={() => onRate(3)}
-                className="flex min-h-[52px] flex-col items-center justify-center rounded-lg border border-indigo-400 bg-indigo-600 px-3 py-2 text-white transition-colors hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50 dark:border-indigo-500 dark:bg-indigo-500 dark:hover:bg-indigo-600"
+                className="flex min-h-[52px] flex-col items-center justify-center rounded-lg border border-indigo-500 bg-indigo-600 px-3 py-2 text-white transition-colors hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50 dark:border-indigo-400 dark:bg-indigo-600 dark:hover:bg-indigo-500"
               >
                 <span className="text-sm font-semibold">
                   <span className="mr-1 font-mono text-xs">[3]</span>Good

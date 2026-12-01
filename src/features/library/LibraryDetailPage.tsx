@@ -1,22 +1,53 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { fetchVocabItemDetail, toggleStudyBookmark } from "../../api/endpoints";
+import {
+  fetchVocabItemDetail,
+  resetStudyItemProgress,
+  toggleStudyBookmark,
+} from "../../api/endpoints";
 import type { VocabItemDetail } from "../../api/types";
 import { AppHeader } from "../../components/AppHeader";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { ErrorMessage } from "../../components/ErrorMessage";
 import { Spinner } from "../../components/Spinner";
+import { STUDY_SUMMARY_QUERY_KEY } from "../../lib/queryClient";
 
 export function LibraryDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+
+  useEffect(() => {
+    if (!confirmResetOpen) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setConfirmResetOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirmResetOpen]);
 
   const detailQuery = useQuery({
     queryKey: ["vocab", "detail", id],
     queryFn: () => fetchVocabItemDetail(id!),
     enabled: Boolean(id),
+  });
+
+  const resetMutation = useMutation({
+    mutationFn: () => resetStudyItemProgress(Number(id)),
+    onSuccess: () => {
+      queryClient.setQueryData<VocabItemDetail>(["vocab", "detail", id], (prev) =>
+        prev ? { ...prev, user_progress: null } : prev,
+      );
+      queryClient.invalidateQueries({ queryKey: STUDY_SUMMARY_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ["study", "leeches"] });
+      queryClient.invalidateQueries({ queryKey: ["analytics"] });
+      setConfirmResetOpen(false);
+    },
   });
 
   const bookmarkMutation = useMutation({
@@ -82,14 +113,25 @@ export function LibraryDetailPage() {
                 )}
               </div>
 
-              <Button
-                variant="secondary"
-                size="sm"
-                isLoading={bookmarkMutation.isPending}
-                onClick={() => bookmarkMutation.mutate()}
-              >
-                {item.user_progress?.is_bookmarked ? "★ Bookmarked" : "☆ Bookmark"}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  isLoading={bookmarkMutation.isPending}
+                  onClick={() => bookmarkMutation.mutate()}
+                >
+                  {item.user_progress?.is_bookmarked ? "★ Bookmarked" : "☆ Bookmark"}
+                </Button>
+                {item.user_progress && (
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={() => setConfirmResetOpen(true)}
+                  >
+                    Reset progress
+                  </Button>
+                )}
+              </div>
             </div>
 
             <div>
@@ -202,6 +244,41 @@ export function LibraryDetailPage() {
               </div>
             )}
           </Card>
+        )}
+
+        {confirmResetOpen && item && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reset-item-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4"
+          >
+            <Card className="w-full max-w-sm space-y-4">
+              <h2
+                id="reset-item-title"
+                className="text-lg font-semibold text-slate-900 dark:text-slate-100"
+              >
+                Reset progress for &ldquo;{item.headword}&rdquo;?
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                This resets FSRS intervals, lapses, bookmark, and leech status for this item back to
+                New. Historical logs remain untouched.
+              </p>
+              {resetMutation.isError && <ErrorMessage error={resetMutation.error} />}
+              <div className="flex justify-end gap-2">
+                <Button variant="secondary" onClick={() => setConfirmResetOpen(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  variant="danger"
+                  isLoading={resetMutation.isPending}
+                  onClick={() => resetMutation.mutate()}
+                >
+                  Confirm Reset
+                </Button>
+              </div>
+            </Card>
+          </div>
         )}
       </main>
     </div>

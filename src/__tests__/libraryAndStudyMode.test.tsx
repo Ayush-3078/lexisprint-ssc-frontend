@@ -103,7 +103,7 @@ describe("Library debounce cancellation and /study?mode= param", () => {
     expect(signalsByQuery.some((s) => s.url.includes("q=obdurate&"))).toBe(true);
   });
 
-  it("passes mode=leech from /study?mode=leech to /api/study/queue/", async () => {
+  it("passes mode=leech and mode=bookmarked from /study?mode=... to /api/study/queue/", async () => {
     const requestedUrls: string[] = [];
     const emptyQueue: StudyQueueResponse = {
       due_count: 0,
@@ -134,9 +134,9 @@ describe("Library debounce cancellation and /study?mode= param", () => {
       }),
     );
 
-    const qc = createAppQueryClient();
-    render(
-      <QueryClientProvider client={qc}>
+    const qc1 = createAppQueryClient();
+    const first = render(
+      <QueryClientProvider client={qc1}>
         <MemoryRouter initialEntries={["/study?mode=leech"]}>
           <AppRoutes />
         </MemoryRouter>
@@ -145,6 +145,20 @@ describe("Library debounce cancellation and /study?mode= param", () => {
 
     await waitFor(() => {
       expect(requestedUrls.some((u) => u === "/api/study/queue/?limit=50&mode=leech")).toBe(true);
+    });
+    first.unmount();
+
+    const qc2 = createAppQueryClient();
+    render(
+      <QueryClientProvider client={qc2}>
+        <MemoryRouter initialEntries={["/study?mode=bookmarked"]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() => {
+      expect(requestedUrls.some((u) => u === "/api/study/queue/?limit=50&mode=bookmarked")).toBe(true);
     });
   });
 });

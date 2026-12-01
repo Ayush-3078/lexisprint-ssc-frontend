@@ -177,6 +177,16 @@ describe("QuizTimer, QuizTakePage, and QuizResultPage", () => {
       expect(answerCalls).toContainEqual({ question_id: 501, selected_index: 1 });
     });
 
+    // ArrowRight moves to Q2 and key '2' selects index 1 on Q2
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    await waitFor(() => {
+      expect(screen.getByText(/Choose the meaning of the idiom/i)).toBeInTheDocument();
+    });
+    fireEvent.keyDown(window, { key: "2" });
+    await waitFor(() => {
+      expect(answerCalls).toContainEqual({ question_id: 502, selected_index: 1 });
+    });
+
     // Unmount, advance 4s, remount -> timer resumes at 00:06 (not 00:10!)
     firstMount.unmount();
     vi.setSystemTime(baseNow + 4000);

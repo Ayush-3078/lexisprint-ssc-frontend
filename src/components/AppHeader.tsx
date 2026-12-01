@@ -11,6 +11,8 @@ const NAV_ITEMS = [
   { to: "/quiz", label: "Quiz" },
   { to: "/library", label: "Library" },
   { to: "/leeches", label: "Leeches" },
+  { to: "/analytics", label: "Analytics" },
+  { to: "/settings", label: "Settings" },
 ];
 
 export function AppHeader() {
@@ -53,6 +55,7 @@ export function AppHeader() {
                 <Link
                   key={item.to}
                   to={item.to}
+                  aria-current={active ? "page" : undefined}
                   className={`rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                     active
                       ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300"

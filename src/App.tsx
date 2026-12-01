@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { setUnauthorizedHandler } from "./api/client";
 import { DevStatusBadge } from "./components/DevStatusBadge";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { OfflineBanner } from "./components/OfflineBanner";
+import { AnalyticsPage } from "./features/analytics/AnalyticsPage";
 import { LoginPage } from "./features/auth/LoginPage";
 import { RegisterPage } from "./features/auth/RegisterPage";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
@@ -14,6 +17,7 @@ import { QuizHistoryPage } from "./features/quiz/QuizHistoryPage";
 import { QuizResultPage } from "./features/quiz/QuizResultPage";
 import { QuizSetupPage } from "./features/quiz/QuizSetupPage";
 import { QuizTakePage } from "./features/quiz/QuizTakePage";
+import { SettingsPage } from "./features/settings/SettingsPage";
 import { StudyPage } from "./features/study/StudyPage";
 import { AUTH_ME_QUERY_KEY, createAppQueryClient } from "./lib/queryClient";
 import { NotFoundPage } from "./routes/NotFoundPage";
@@ -48,6 +52,8 @@ export function AppRoutes() {
         <Route path="/library" element={<LibraryPage />} />
         <Route path="/library/:id" element={<LibraryDetailPage />} />
         <Route path="/leeches" element={<LeechesPage />} />
+        <Route path="/analytics" element={<AnalyticsPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
@@ -67,10 +73,13 @@ export default function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AppRoutes />
-        <DevStatusBadge />
-      </BrowserRouter>
+      <ErrorBoundary>
+        <OfflineBanner />
+        <BrowserRouter>
+          <AppRoutes />
+          <DevStatusBadge />
+        </BrowserRouter>
+      </ErrorBoundary>
     </QueryClientProvider>
   );
 }
