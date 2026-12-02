@@ -10,5 +10,5 @@ React 19 + TypeScript + Vite + Tailwind CSS v4 SPA for LexiSprint SSC.
 - `src/lib/` — TanStack Query client and `.dark` class theme utility.
 
 ## Scripts
-- `npm run dev` — Vite dev server on `http://localhost:5173` (proxies `/api` to `http://127.0.0.1:8000`)
+- `npm run dev` — Vite dev server on `http://localhost:5174` (proxies `/api` to `http://127.0.0.1:8001`)
 - `npm run typecheck` · `npm run lint` · `npm test` · `npm run build`

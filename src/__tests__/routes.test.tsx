@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "../App";
@@ -217,5 +217,19 @@ describe("Route guards and Home", () => {
     expect(screen.getByText(/only 6 words here yet/i)).toBeInTheDocument();
     expect(screen.getByText(/add at least 4 idioms/i)).toBeInTheDocument();
     expect(screen.getByText("Candid")).toBeInTheDocument();
+
+    // Primary navigation is simplified to 4 clear destinations
+    const primaryNav = screen.getByRole("navigation", { name: /Primary navigation/i });
+    const navLinks = within(primaryNav).getAllByRole("link");
+    expect(navLinks.map((el) => el.textContent)).toEqual([
+      "Home",
+      "Practice",
+      "Word Vault",
+      "Profile & Stats",
+    ]);
+
+    const mobileNav = screen.getByRole("navigation", { name: /Mobile navigation/i });
+    const mobileLinks = within(mobileNav).getAllByRole("link");
+    expect(mobileLinks).toHaveLength(4);
   });
 });

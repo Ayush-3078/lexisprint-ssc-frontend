@@ -562,10 +562,10 @@ export function HomePage() {
 
               <Card className="p-5 sm:p-6">
                 <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
-                  Keep going
+                  Quick shortcuts
                 </h2>
                 <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                  More ways to sharpen your vocabulary
+                  Jump straight into reviews, challenges, or your Word Vault
                 </p>
                 <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
                   <Link
@@ -581,15 +581,15 @@ export function HomePage() {
                     to="/quiz"
                     className="flex min-h-[52px] items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-3.5 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent-saffron)]"
                   >
-                    <span>Timed Quiz</span>
-                    <span className="text-xs text-[var(--text-muted)]">Quick check</span>
+                    <span>Quiz Challenge</span>
+                    <span className="text-xs text-[var(--text-muted)]">Timed check</span>
                   </Link>
                   <Link
                     to="/library"
                     className="flex min-h-[52px] items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-3.5 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent-saffron)]"
                   >
-                    <span>Library</span>
-                    <span className="text-xs text-[var(--text-muted)]">Search all</span>
+                    <span>Word Vault</span>
+                    <span className="text-xs text-[var(--text-muted)]">Lists &amp; search</span>
                   </Link>
                   <Link
                     to="/practice/mistakes"

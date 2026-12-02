@@ -157,18 +157,32 @@ export function LibraryPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-saffron-text)]">
-              Dictionary &amp; Search
+              Word Vault
             </p>
             <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
               Vocabulary &amp; Idioms Library
             </h1>
             <p className="mt-1 text-sm text-[var(--text-muted)]">
-              Search English words, typos, synonyms, antonyms, one-word substitutions, or Hindi glosses.
+              Search words, bookmarks, Mistake Bank, confusable pairs, custom lists, or add your own.
             </p>
           </div>
-          <Button variant="primary" size="md" onClick={() => setAddOpen(true)}>
-            + Add Word
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/practice/mistakes"
+              className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--accent-coral)]/40 bg-[var(--accent-coral-soft)] px-3.5 py-2 text-xs font-bold text-[var(--accent-coral-text)] hover:opacity-90"
+            >
+              Mistake Bank →
+            </Link>
+            <Link
+              to="/leeches"
+              className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-saffron)]"
+            >
+              Leech List
+            </Link>
+            <Button variant="primary" size="md" onClick={() => setAddOpen(true)}>
+              + Add Word
+            </Button>
+          </div>
         </div>
 
         <Card className="space-y-4">
@@ -207,6 +221,7 @@ export function LibraryPage() {
               <option value="antonym">Antonym</option>
               <option value="ows">One-Word Substitution</option>
               <option value="idiom">Idiom &amp; Phrase</option>
+              <option value="confused">Confusable Pairs</option>
             </select>
 
             <select

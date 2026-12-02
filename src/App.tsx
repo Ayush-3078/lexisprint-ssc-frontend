@@ -133,8 +133,10 @@ export function AppRoutes() {
           <Route path="/quiz/:id" element={<QuizTakePage />} />
           <Route path="/quiz/:id/result" element={<QuizResultPage />} />
           <Route path="/library" element={<LibraryPage />} />
+          <Route path="/vault" element={<Navigate to="/library" replace />} />
           <Route path="/library/:id" element={<LibraryDetailPage />} />
           <Route path="/progress" element={<ProgressPage />} />
+          <Route path="/profile" element={<Navigate to="/progress" replace />} />
           <Route path="/leeches" element={<LeechesPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/settings" element={<SettingsPage />} />

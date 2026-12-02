@@ -11,7 +11,7 @@ export default defineConfig({
   },
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: "http://localhost:5173",
+    baseURL: "http://localhost:5174",
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
     video: "retain-on-failure",
@@ -24,15 +24,15 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "venv\\Scripts\\python.exe manage.py runserver 127.0.0.1:8000 --noreload",
+      command: "venv\\Scripts\\python.exe manage.py runserver 127.0.0.1:8001 --noreload",
       cwd: "../backend",
-      url: "http://127.0.0.1:8000/api/health/",
+      port: 8001,
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,
     },
     {
-      command: "npm run dev -- --port 5173",
-      url: "http://localhost:5173",
+      command: "npm run dev -- --port 5174",
+      port: 5174,
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,
     },

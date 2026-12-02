@@ -8,33 +8,70 @@ import {
 } from "../features/auth/useAuth";
 import { Button } from "./Button";
 
-const DESKTOP_NAV_ITEMS = [
+interface NavItem {
+  to: string;
+  label: string;
+  mobileLabel?: string;
+  icon?: string;
+  matchPrefix: string[];
+  excludePrefix?: string[];
+}
+
+const DESKTOP_NAV_ITEMS: NavItem[] = [
   { to: "/dashboard", label: "Home", matchPrefix: ["/dashboard", "/home"] },
-  { to: "/practice", label: "Practice", matchPrefix: ["/practice"] },
-  { to: "/quiz", label: "Quiz", matchPrefix: ["/quiz"] },
-  { to: "/library", label: "Library", matchPrefix: ["/library"] },
+  {
+    to: "/practice",
+    label: "Practice",
+    matchPrefix: ["/practice", "/quiz", "/study"],
+    excludePrefix: ["/practice/mistakes"],
+  },
+  {
+    to: "/library",
+    label: "Word Vault",
+    matchPrefix: ["/library", "/vault", "/practice/mistakes", "/leeches"],
+  },
   {
     to: "/progress",
-    label: "Progress",
-    matchPrefix: ["/progress", "/analytics", "/leeches"],
+    label: "Profile & Stats",
+    matchPrefix: ["/progress", "/profile", "/analytics", "/settings"],
   },
-  { to: "/settings", label: "Settings", matchPrefix: ["/settings"] },
 ];
 
-const MOBILE_TABS = [
+const MOBILE_TABS: NavItem[] = [
   { to: "/dashboard", label: "Home", icon: "⌂", matchPrefix: ["/dashboard", "/home"] },
-  { to: "/practice", label: "Practice", icon: "⚡", matchPrefix: ["/practice"] },
-  { to: "/quiz", label: "Quiz", icon: "⏱", matchPrefix: ["/quiz"] },
-  { to: "/library", label: "Library", icon: "▤", matchPrefix: ["/library"] },
+  {
+    to: "/practice",
+    label: "Practice",
+    icon: "⚡",
+    matchPrefix: ["/practice", "/quiz", "/study"],
+    excludePrefix: ["/practice/mistakes"],
+  },
+  {
+    to: "/library",
+    label: "Word Vault",
+    icon: "▤",
+    matchPrefix: ["/library", "/vault", "/practice/mistakes", "/leeches"],
+  },
   {
     to: "/progress",
-    label: "Progress",
+    label: "Profile",
     icon: "◔",
-    matchPrefix: ["/progress", "/analytics", "/leeches"],
+    matchPrefix: ["/progress", "/profile", "/analytics", "/settings"],
   },
 ];
 
-function isPathActive(pathname: string, prefixes: string[]) {
+function isPathActive(
+  pathname: string,
+  prefixes: string[],
+  excludePrefixes: string[] = [],
+) {
+  if (
+    excludePrefixes.some(
+      (ex) => pathname === ex || pathname.startsWith(`${ex}/`),
+    )
+  ) {
+    return false;
+  }
   return prefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
@@ -93,7 +130,11 @@ export function AppHeader() {
               className="hidden items-center gap-1 lg:flex"
             >
               {DESKTOP_NAV_ITEMS.map((item) => {
-                const active = isPathActive(location.pathname, item.matchPrefix);
+                const active = isPathActive(
+                  location.pathname,
+                  item.matchPrefix,
+                  item.excludePrefix,
+                );
                 return (
                   <Link
                     key={item.to}
@@ -131,14 +172,6 @@ export function AppHeader() {
               </span>
             </div>
 
-            <Link
-              to="/settings"
-              className="inline-flex min-h-[38px] items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] lg:hidden"
-              aria-label="Settings"
-            >
-              ⚙
-            </Link>
-
             <Button
               variant="secondary"
               size="sm"
@@ -169,9 +202,13 @@ export function AppHeader() {
         aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md lg:hidden"
       >
-        <div className="grid grid-cols-5 gap-1 px-1 py-1.5">
+        <div className="grid grid-cols-4 gap-1 px-1 py-1.5">
           {MOBILE_TABS.map((tab) => {
-            const active = isPathActive(location.pathname, tab.matchPrefix);
+            const active = isPathActive(
+              location.pathname,
+              tab.matchPrefix,
+              tab.excludePrefix,
+            );
             return (
               <Link
                 key={tab.to}

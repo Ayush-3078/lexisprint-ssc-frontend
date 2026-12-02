@@ -205,6 +205,62 @@ export function PracticeHubPage() {
             );
           })}
         </div>
+
+        {/* Quiz Challenge & Spaced Review */}
+        <section aria-labelledby="challenges-heading" className="space-y-3 pt-2">
+          <div>
+            <h2
+              id="challenges-heading"
+              className="font-display text-lg font-bold text-[var(--text-primary)]"
+            >
+              More Ways to Train
+            </h2>
+            <p className="text-xs text-[var(--text-muted)]">
+              Context drills and odd-one-out questions are blended into every track above. Need a timed check or spaced repetition?
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-violet-text)]">
+                  Quiz Challenge
+                </p>
+                <h3 className="mt-0.5 text-base font-bold text-[var(--text-primary)]">
+                  Timed Vocabulary Quiz
+                </h3>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                  5-min quick check or 25-word challenge with negative marking and accuracy breakdown.
+                </p>
+              </div>
+              <Link
+                to="/quiz"
+                className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent-saffron)]"
+              >
+                Start Quiz →
+              </Link>
+            </Card>
+
+            <Card className="flex flex-wrap items-center justify-between gap-4 p-5">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-mint-text)]">
+                  Daily Review (FSRS)
+                </p>
+                <h3 className="mt-0.5 text-base font-bold text-[var(--text-primary)]">
+                  Spaced Repetition Flashcards
+                </h3>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                  Review due cards before they fade using adaptive memory scheduling.
+                </p>
+              </div>
+              <Link
+                to="/study"
+                className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent-mint)]"
+              >
+                Open Review →
+              </Link>
+            </Card>
+          </div>
+        </section>
       </main>
     </div>
   );
