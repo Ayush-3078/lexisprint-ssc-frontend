@@ -64,6 +64,16 @@ const CHECKS = [
   { label: "Dark mint accent on surface", fg: "#2dd4a7", bg: "#131a2b", min: 4.5 },
   { label: "Dark coral accent on surface", fg: "#ff7a7a", bg: "#131a2b", min: 4.5 },
   { label: "Dark violet accent on surface", fg: "#a79bff", bg: "#131a2b", min: 4.5 },
+
+  // Step 10 Auth Stage & Frosted Panel surfaces
+  { label: "Light primary text on auth paper card", fg: "#121826", bg: "#fffdf9", min: 4.5 },
+  { label: "Light muted text on auth stage cream", fg: "#4b566b", bg: "#f7efe0", min: 4.5 },
+  { label: "Light primary text on stage flashcard back", fg: "#121826", bg: "#f4ecdc", min: 4.5 },
+  { label: "Light saffron text on auth glass", fg: "#8f4e00", bg: "#fffdf9", min: 4.5 },
+  { label: "Dark primary text on auth flashcard front", fg: "#f4f1ea", bg: "#172036", min: 4.5 },
+  { label: "Dark primary text on auth flashcard back", fg: "#f4f1ea", bg: "#1a243d", min: 4.5 },
+  { label: "Dark muted text on auth flashcard back", fg: "#a8b3c7", bg: "#1a243d", min: 4.5 },
+  { label: "Dark saffron text on auth flashcard back", fg: "#ffb020", bg: "#1a243d", min: 4.5 },
 ];
 
 let failed = false;

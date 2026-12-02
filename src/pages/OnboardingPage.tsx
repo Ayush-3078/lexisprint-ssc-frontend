@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import type { TargetExam } from "../api/types";
-import { Button } from "../components/Button";
-import { Card } from "../components/Card";
-import { Input } from "../components/Input";
-import { SparkMascot } from "../components/SparkMascot";
+import { AuthLayout } from "../components/AuthLayout";
+import { FloatingLabelInput } from "../components/FloatingLabelInput";
+import {
+  PrimaryButton3D,
+  type PrimaryButtonState,
+} from "../components/PrimaryButton3D";
 import { useAuth, useUpdatePreferencesMutation } from "../features/auth/useAuth";
+import { waitForWelcomeTransition } from "../features/auth/authValidation";
 import {
   DAILY_XP_PRESETS,
   resolveDisplayName,
@@ -37,7 +40,12 @@ const FOCUS_OPTIONS: Array<{
 export function OnboardingPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const updatePrefs = useUpdatePreferencesMutation();
+  const updatePrefs = useUpdatePreferencesMutation({
+    onBeforeCommit: async () => {
+      setWelcomeActive(true);
+      await waitForWelcomeTransition(380);
+    },
+  });
 
   const [displayName, setDisplayName] = useState(
     () => resolveDisplayName(user?.id, user?.display_name ?? user?.name ?? ""),
@@ -49,6 +57,7 @@ export function OnboardingPage() {
     user?.preferences.daily_goal_xp ?? 50,
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [welcomeActive, setWelcomeActive] = useState(false);
 
   function handleContinue() {
     setErrorMessage(null);
@@ -66,6 +75,7 @@ export function OnboardingPage() {
           navigate("/dashboard", { replace: true });
         },
         onError: (err) => {
+          setWelcomeActive(false);
           setErrorMessage(
             err instanceof Error ? err.message : "Could not save onboarding choices.",
           );
@@ -74,133 +84,125 @@ export function OnboardingPage() {
     );
   }
 
+  const buttonState: PrimaryButtonState = welcomeActive
+    ? "success"
+    : updatePrefs.isPending
+      ? "loading"
+      : "idle";
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-4 py-10">
-      <div className="w-full max-w-2xl space-y-6">
-        <div className="flex items-center gap-4">
-          <SparkMascot mood="happy" size={64} label="Spark welcomes you to LexiSprint" />
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-saffron-text)]">
-              Quick setup
-            </p>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-              Personalise your daily habit
-            </h1>
-            <p className="mt-1 text-sm text-[var(--text-muted)]">
-              Set your name, learning focus, and daily XP habit. You can adjust anytime in Settings.
-            </p>
+    <AuthLayout
+      mode="onboarding"
+      title="Personalise your daily habit"
+      subtitle="Set your name, learning focus, and daily XP habit. Adjust anytime in Settings."
+      mascotMood={errorMessage ? "oops" : "happy"}
+      mascotLabel="Spark welcomes you to LexiSprint"
+      welcomeActive={welcomeActive}
+      onThemeChange={(nextDark) => updatePrefs.mutate({ dark_mode: nextDark })}
+    >
+      <div className="space-y-5">
+        <FloatingLabelInput
+          label="What should Spark call you?"
+          value={displayName}
+          onChange={(e) => setDisplayName(e.target.value)}
+          maxLength={60}
+          hint="Shown in your daily greeting on Home."
+        />
+
+        <fieldset className="space-y-2.5">
+          <legend className="text-sm font-semibold text-[var(--text-primary)]">
+            What would you like to focus on?
+          </legend>
+          <div className="grid gap-2.5 sm:grid-cols-3">
+            {FOCUS_OPTIONS.map((opt) => {
+              const selected = targetExam === opt.value;
+              return (
+                <label
+                  key={opt.value}
+                  className={`cursor-pointer rounded-2xl border p-3.5 transition-colors ${
+                    selected
+                      ? "border-[var(--accent-saffron)] bg-[var(--accent-saffron-soft)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="target_exam"
+                    value={opt.value}
+                    checked={selected}
+                    onChange={() => setTargetExam(opt.value)}
+                    className="sr-only"
+                  />
+                  <span className="block text-sm font-bold text-[var(--text-primary)]">
+                    {opt.title}
+                  </span>
+                  <span className="mt-1 block text-xs leading-relaxed text-[var(--text-muted)]">
+                    {opt.description}
+                  </span>
+                </label>
+              );
+            })}
           </div>
-        </div>
+        </fieldset>
 
-        <Card className="space-y-6 p-6 sm:p-8">
-          <Input
-            label="What should Spark call you?"
-            value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
-            placeholder="e.g. Aarav"
-            maxLength={60}
-            hint="Shown in your daily greeting on Home."
-          />
-
-          <fieldset className="space-y-2.5">
-            <legend className="text-sm font-semibold text-[var(--text-primary)]">
-              What would you like to focus on?
-            </legend>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {FOCUS_OPTIONS.map((opt) => {
-                const selected = targetExam === opt.value;
-                return (
-                  <label
-                    key={opt.value}
-                    className={`cursor-pointer rounded-2xl border p-4 transition-colors ${
-                      selected
-                        ? "border-[var(--accent-saffron)] bg-[var(--accent-saffron-soft)]"
-                        : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="target_exam"
-                      value={opt.value}
-                      checked={selected}
-                      onChange={() => setTargetExam(opt.value)}
-                      className="sr-only"
-                    />
+        <fieldset className="space-y-2.5">
+          <legend className="text-sm font-semibold text-[var(--text-primary)]">
+            Daily XP Goal
+          </legend>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {DAILY_XP_PRESETS.map((preset) => {
+              const selected = dailyGoalXp === preset.xp;
+              return (
+                <label
+                  key={preset.xp}
+                  className={`flex cursor-pointer items-center justify-between rounded-2xl border p-3.5 transition-colors ${
+                    selected
+                      ? "border-[var(--accent-saffron)] bg-[var(--accent-saffron-soft)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="daily_goal_xp"
+                    value={preset.xp}
+                    checked={selected}
+                    onChange={() => setDailyGoalXp(preset.xp)}
+                    className="sr-only"
+                  />
+                  <span>
                     <span className="block text-sm font-bold text-[var(--text-primary)]">
-                      {opt.title}
+                      {preset.label}
                     </span>
-                    <span className="mt-1 block text-xs leading-relaxed text-[var(--text-muted)]">
-                      {opt.description}
+                    <span className="block text-xs text-[var(--text-muted)]">
+                      {preset.hint}
                     </span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-
-          <fieldset className="space-y-2.5">
-            <legend className="text-sm font-semibold text-[var(--text-primary)]">
-              Daily XP Goal
-            </legend>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {DAILY_XP_PRESETS.map((preset) => {
-                const selected = dailyGoalXp === preset.xp;
-                return (
-                  <label
-                    key={preset.xp}
-                    className={`flex cursor-pointer items-center justify-between rounded-2xl border p-4 transition-colors ${
-                      selected
-                        ? "border-[var(--accent-saffron)] bg-[var(--accent-saffron-soft)]"
-                        : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="daily_goal_xp"
-                      value={preset.xp}
-                      checked={selected}
-                      onChange={() => setDailyGoalXp(preset.xp)}
-                      className="sr-only"
-                    />
-                    <span>
-                      <span className="block text-sm font-bold text-[var(--text-primary)]">
-                        {preset.label}
-                      </span>
-                      <span className="block text-xs text-[var(--text-muted)]">
-                        {preset.hint}
-                      </span>
-                    </span>
-                    <span className="rounded-full bg-[var(--bg-surface)] px-3 py-1 font-mono text-xs font-bold text-[var(--accent-saffron-text)]">
-                      {preset.xp} XP
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-
-          {errorMessage && (
-            <div
-              role="alert"
-              className="rounded-xl border border-[var(--accent-coral)] bg-[var(--accent-coral-soft)] px-4 py-3 text-sm text-[var(--accent-coral-text)]"
-            >
-              {errorMessage}
-            </div>
-          )}
-
-          <div className="flex justify-end">
-            <Button
-              variant="primary"
-              size="lg"
-              onClick={handleContinue}
-              isLoading={updatePrefs.isPending}
-              className="w-full sm:w-auto"
-            >
-              Start my LexiSprint
-            </Button>
+                  </span>
+                  <span className="rounded-full bg-[var(--bg-surface)] px-3 py-1 font-mono text-xs font-bold text-[var(--accent-saffron-text)]">
+                    {preset.xp} XP
+                  </span>
+                </label>
+              );
+            })}
           </div>
-        </Card>
+        </fieldset>
+
+        {errorMessage && (
+          <div
+            role="alert"
+            className="rounded-xl border border-[var(--accent-coral)] bg-[var(--accent-coral-soft)] px-4 py-3 text-sm text-[var(--accent-coral-text)]"
+          >
+            {errorMessage}
+          </div>
+        )}
+
+        <PrimaryButton3D
+          state={buttonState}
+          onClick={handleContinue}
+          idleLabel="Start my LexiSprint"
+          loadingLabel="Setting up your arena..."
+          successLabel="Let's go!"
+        />
       </div>
-    </main>
+    </AuthLayout>
   );
 }

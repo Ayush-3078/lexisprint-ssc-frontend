@@ -1,105 +1,161 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Link } from "react-router";
-import { Button } from "../../components/Button";
-import { Card } from "../../components/Card";
+import { AuthLayout } from "../../components/AuthLayout";
 import { ErrorMessage } from "../../components/ErrorMessage";
-import { Input } from "../../components/Input";
-import { SparkMascot } from "../../components/SparkMascot";
-import { PasswordInput } from "./PasswordInput";
+import { FloatingLabelInput } from "../../components/FloatingLabelInput";
+import { PasswordField } from "../../components/PasswordField";
+import {
+  PrimaryButton3D,
+  type PrimaryButtonState,
+} from "../../components/PrimaryButton3D";
+import {
+  deriveAuthMascotMood,
+  mapFriendlyAuthError,
+  validateEmail,
+  validateLoginPassword,
+  waitForWelcomeTransition,
+} from "./authValidation";
 import { useLoginMutation } from "./useAuth";
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+  const [touched, setTouched] = useState<{ email?: boolean; password?: boolean }>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [shakeNonce, setShakeNonce] = useState(0);
 
-  const loginMutation = useLoginMutation();
+  const [emailFocused, setEmailFocused] = useState(false);
+  const [passwordFocused, setPasswordFocused] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [welcomeActive, setWelcomeActive] = useState(false);
+
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+
+  const loginMutation = useLoginMutation({
+    onBeforeCommit: async () => {
+      setWelcomeActive(true);
+      await waitForWelcomeTransition(480);
+    },
+  });
+
+  const emailError = touched.email || submitted ? validateEmail(email) : undefined;
+  const passwordError =
+    touched.password || submitted ? validateLoginPassword(password) : undefined;
+
+  const isEmailValid = !validateEmail(email) && email.trim().length > 0;
+  const isPasswordValid = !validateLoginPassword(password);
+
+  const hasVisibleError = Boolean(emailError || passwordError || loginMutation.error);
+  const mascotMood = deriveAuthMascotMood({
+    success: welcomeActive,
+    hasError: hasVisibleError,
+    passwordFocused,
+    passwordVisible,
+    emailFocused,
+  });
+
+  const buttonState: PrimaryButtonState = welcomeActive
+    ? "success"
+    : loginMutation.isPending
+      ? "loading"
+      : "idle";
+
+  const emailGazeX = emailFocused
+    ? Math.min(1, Math.max(-0.85, (Math.min(email.length, 28) / 28) * 1.7 - 0.85))
+    : 0;
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const errors: { email?: string; password?: string } = {};
-    const trimmedEmail = email.trim();
+    setSubmitted(true);
+    setTouched({ email: true, password: true });
 
-    if (!trimmedEmail) {
-      errors.email = "Email is required.";
-    } else if (!EMAIL_REGEX.test(trimmedEmail)) {
-      errors.email = "Enter a valid email address.";
-    }
+    const nextEmailErr = validateEmail(email);
+    const nextPasswordErr = validateLoginPassword(password);
 
-    if (!password) {
-      errors.password = "Password is required.";
-    }
-
-    setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) {
+    if (nextEmailErr || nextPasswordErr) {
+      setShakeNonce((n) => n + 1);
+      if (nextEmailErr) {
+        emailRef.current?.focus();
+      } else {
+        passwordRef.current?.focus();
+      }
       return;
     }
 
-    loginMutation.mutate({ email: trimmedEmail, password });
+    loginMutation.mutate({ email: email.trim(), password });
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-4 py-10">
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex flex-col items-center text-center">
-          <SparkMascot mood="idle" size={58} />
-          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-            LexiSprint
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Active-recall vocabulary, synonyms, antonyms &amp; everyday idioms
-          </p>
+    <AuthLayout
+      mode="login"
+      title="Sign in to your account"
+      subtitle="Pick up your daily word streak and active recall drills."
+      mascotMood={mascotMood}
+      gazeX={emailGazeX}
+      gazeY={emailFocused ? 0.35 : 0}
+      welcomeActive={welcomeActive}
+      footer={
+        <p className="text-center text-xs text-[var(--text-muted)]">
+          Local-first spaced repetition · No ads or tracking
+        </p>
+      }
+    >
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <ErrorMessage
+          key={shakeNonce}
+          error={mapFriendlyAuthError(loginMutation.error)}
+          className={loginMutation.error ? "animate-field-shake" : ""}
+        />
+
+        <FloatingLabelInput
+          ref={emailRef}
+          label="Email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (loginMutation.error) loginMutation.reset();
+          }}
+          onFocus={() => setEmailFocused(true)}
+          onBlur={() => {
+            setEmailFocused(false);
+            setTouched((prev) => ({ ...prev, email: true }));
+          }}
+          error={emailError}
+          isValid={isEmailValid}
+          shake={shakeNonce > 0}
+        />
+
+        <PasswordField
+          inputRef={passwordRef}
+          label="Password"
+          value={password}
+          onChange={(val) => {
+            setPassword(val);
+            if (loginMutation.error) loginMutation.reset();
+          }}
+          error={passwordError}
+          isValid={isPasswordValid}
+          shake={shakeNonce > 0}
+          autoComplete="current-password"
+          onFocusChange={setPasswordFocused}
+          onVisibilityChange={setPasswordVisible}
+          onBlurValidate={() => setTouched((prev) => ({ ...prev, password: true }))}
+        />
+
+        <div className="pt-1">
+          <PrimaryButton3D
+            type="submit"
+            state={buttonState}
+            idleLabel="Sign in"
+            loadingLabel="Signing you in..."
+            successLabel="Welcome back!"
+          />
         </div>
-
-        <Card>
-          <h2 className="text-lg font-bold text-[var(--text-primary)]">
-            Sign in to your account
-          </h2>
-
-          <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
-            <ErrorMessage error={loginMutation.error} />
-
-            <Input
-              label="Email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              error={fieldErrors.email}
-              autoComplete="email"
-              placeholder="aspirant@example.com"
-            />
-
-            <PasswordInput
-              label="Password"
-              value={password}
-              onChange={setPassword}
-              error={fieldErrors.password}
-              autoComplete="current-password"
-            />
-
-            <Button
-              type="submit"
-              className="w-full"
-              isLoading={loginMutation.isPending}
-            >
-              Sign in
-            </Button>
-          </form>
-
-          <p className="mt-5 text-center text-sm text-[var(--text-muted)]">
-            New here?{" "}
-            <Link
-              to="/register"
-              className="font-semibold text-[var(--accent-saffron-text)] hover:underline"
-            >
-              Create an account
-            </Link>
-          </p>
-        </Card>
-      </div>
-    </main>
+      </form>
+    </AuthLayout>
   );
 }

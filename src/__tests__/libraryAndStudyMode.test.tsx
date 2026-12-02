@@ -39,7 +39,6 @@ describe("Library debounce cancellation and /study?mode= param", () => {
   });
 
   it("debounces library search and aborts stale requests", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
     const signalsByQuery: Array<{ url: string; signal: AbortSignal | undefined }> = [];
 
     vi.stubGlobal(
@@ -85,13 +84,14 @@ describe("Library debounce cancellation and /study?mode= param", () => {
     );
 
     const searchInput = await screen.findByPlaceholderText(/search word/i);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
 
     // Type 'obd' and let debounce fire so an in-flight request starts
     await act(async () => {
       fireEvent.change(searchInput, { target: { value: "obd" } });
     });
     await act(async () => {
-      vi.advanceTimersByTime(250);
+      await vi.advanceTimersByTimeAsync(250);
     });
 
     await waitFor(() => {
@@ -106,7 +106,7 @@ describe("Library debounce cancellation and /study?mode= param", () => {
       fireEvent.change(searchInput, { target: { value: "obdurate" } });
     });
     await act(async () => {
-      vi.advanceTimersByTime(250);
+      await vi.advanceTimersByTimeAsync(250);
     });
 
     await waitFor(() => {

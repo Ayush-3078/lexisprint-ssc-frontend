@@ -49,10 +49,18 @@ export function useAuth() {
   };
 }
 
-export function useLoginMutation() {
+interface AuthTransitionOptions {
+  onBeforeCommit?: (data: AuthPayload) => Promise<void> | void;
+}
+
+export function useLoginMutation(options?: AuthTransitionOptions) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: login,
+    mutationFn: async (payload: { email: string; password: string }) => {
+      const data = await login(payload);
+      await options?.onBeforeCommit?.(data);
+      return data;
+    },
     onSuccess: (data) => {
       queryClient.setQueryData(AUTH_ME_QUERY_KEY, data);
       applyDarkClass(data.user.preferences.dark_mode);
@@ -60,10 +68,14 @@ export function useLoginMutation() {
   });
 }
 
-export function useRegisterMutation() {
+export function useRegisterMutation(options?: AuthTransitionOptions) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: register,
+    mutationFn: async (payload: { email: string; password: string; name?: string }) => {
+      const data = await register(payload);
+      await options?.onBeforeCommit?.(data);
+      return data;
+    },
     onSuccess: (data) => {
       queryClient.setQueryData(AUTH_ME_QUERY_KEY, data);
       applyDarkClass(data.user.preferences.dark_mode);
@@ -82,10 +94,22 @@ export function useLogoutMutation() {
   });
 }
 
-export function useUpdatePreferencesMutation() {
+export function useUpdatePreferencesMutation(options?: AuthTransitionOptions) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: UpdatePreferencesPayload) => updatePreferences(payload),
+    mutationFn: async (payload: UpdatePreferencesPayload) => {
+      const res = await updatePreferences(payload);
+      if (payload.onboarding_completed) {
+        const currentAuth = queryClient.getQueryData<AuthPayload | null>(AUTH_ME_QUERY_KEY);
+        if (currentAuth) {
+          await options?.onBeforeCommit?.({
+            ...currentAuth,
+            user: { ...currentAuth.user, preferences: res.preferences },
+          });
+        }
+      }
+      return res;
+    },
     onSuccess: ({ preferences }) => {
       applyDarkClass(preferences.dark_mode);
       queryClient.setQueryData<AuthPayload | null>(AUTH_ME_QUERY_KEY, (prev) =>

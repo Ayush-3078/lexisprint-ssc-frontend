@@ -24,7 +24,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "venv\\Scripts\\python.exe manage.py runserver 127.0.0.1:8001 --noreload",
+      command: "venv\\Scripts\\waitress-serve.exe --listen=127.0.0.1:8001 config.wsgi:application",
       cwd: "../backend",
       port: 8001,
       reuseExistingServer: !process.env.CI,
