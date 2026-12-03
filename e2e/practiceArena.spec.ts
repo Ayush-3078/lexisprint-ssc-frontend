@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { registerViaOtpAndSignIn } from "./authHelpers";
 
 const TEST_EMAIL = `e2e_arena_${Date.now()}@e2e.lexisprint.local`;
 const TEST_PASSWORD = "StrongSSC!Password9";
@@ -46,12 +47,12 @@ test.describe.serial("LexiSprint Practice Arena, Home & Responsive Visual E2E", 
     const pageErrors: string[] = [];
     attachUnhandledErrorGuard(page, pageErrors);
 
-    await page.goto("/register");
-    await page.getByLabel(/^Email$/i).fill(TEST_EMAIL);
-    await page.getByLabel(/^Password$/i).fill(TEST_PASSWORD);
-    await page.getByRole("button", { name: /Create account/i }).click();
+    await registerViaOtpAndSignIn(page, {
+      email: TEST_EMAIL,
+      password: TEST_PASSWORD,
+    });
 
-    await expect(page).toHaveURL(/\/onboarding$/);
+    await expect(page).toHaveURL(/\/onboarding$/, { timeout: 10000 });
     await page.getByLabel(/What should Spark call you/i).fill("Aarav");
     await page.getByLabel(/Casual/i).check({ force: true });
     await page.getByRole("button", { name: /Start my LexiSprint/i }).click();

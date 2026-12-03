@@ -11,7 +11,7 @@ import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { HomeSkeleton } from "../components/Skeleton";
 import { SparkMascot } from "../components/SparkMascot";
-import { useAuth } from "../features/auth/useAuth";
+import { useAuth, useDeviceRememberMutation } from "../features/auth/useAuth";
 import {
   TRACK_META,
   displayLevel,
@@ -20,6 +20,10 @@ import {
   resolveIconEmoji,
   trackFromItemType,
 } from "../features/practice/trackMeta";
+import {
+  getCurrentLevelLabel,
+  getLearningReasonLabel,
+} from "../features/profile/profileMeta";
 
 function ProgressRing({
   value,
@@ -74,9 +78,18 @@ function ProgressRing({
 }
 
 export function HomePage() {
-  const { user } = useAuth();
+  const { user, deviceSession } = useAuth();
   const queryClient = useQueryClient();
   const [wotdBookmarked, setWotdBookmarked] = useState(false);
+  const [stayPromptDismissed, setStayPromptDismissed] = useState(() => {
+    try {
+      return window.sessionStorage.getItem("lexisprint_stay_signed_in_dismissed") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [staySavedToast, setStaySavedToast] = useState<string | null>(null);
+  const deviceRememberMutation = useDeviceRememberMutation();
 
   const homeQuery = useQuery({
     queryKey: ["practice", "home"],
@@ -134,6 +147,28 @@ export function HomePage() {
     ? Math.max(home.daily_goal_xp || 50, ...home.week_activity.map((d) => d.xp), 10)
     : 50;
 
+  const fallbackTotal = home
+    ? home.tracks.reduce((acc, t) => acc + t.total_items, 0)
+    : 0;
+  const fallbackMastered = home
+    ? home.tracks.reduce((acc, t) => acc + t.mastered_items, 0)
+    : 0;
+  const fallbackSeen = home
+    ? home.tracks.reduce((acc, t) => acc + t.seen_items, 0)
+    : 0;
+  const overallProgress = home?.overall_progress ?? {
+    total_items: fallbackTotal,
+    seen_items: fallbackSeen,
+    mastered_items: fallbackMastered,
+    remaining_to_master: Math.max(0, fallbackTotal - fallbackMastered),
+    unseen_items: Math.max(0, fallbackTotal - fallbackSeen),
+    completion_pct:
+      fallbackTotal > 0 ? Math.round((fallbackMastered / fallbackTotal) * 1000) / 10 : 0,
+  };
+  const focusTracks =
+    home?.focus_tracks ?? user?.profile?.focus_tracks ?? [];
+  const activeFocusSet = new Set(focusTracks);
+
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] pb-24 text-[var(--text-primary)] lg:pb-12">
       <AppHeader />
@@ -185,6 +220,22 @@ export function HomePage() {
                   <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
                     {greeting}, {displayName}
                   </h1>
+                  {(home.learning_reason || home.current_level) && (
+                    <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+                      <span>{getLearningReasonLabel(home.learning_reason ?? user?.profile?.learning_reason)}</span>
+                      <span>•</span>
+                      <span className="font-semibold text-[var(--text-primary)]">
+                        {getCurrentLevelLabel(home.current_level ?? user?.profile?.current_level)}
+                      </span>
+                      <span>•</span>
+                      <Link
+                        to="/profile"
+                        className="font-semibold text-[var(--accent-saffron-text)] hover:underline"
+                      >
+                        Edit profile
+                      </Link>
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -224,6 +275,119 @@ export function HomePage() {
                 </p>
               </div>
             </section>
+
+            {staySavedToast && (
+              <div
+                role="status"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--accent-mint)] bg-[var(--accent-mint-soft)] px-4 py-3 text-xs font-semibold text-[var(--accent-mint-text)]"
+              >
+                <span>✓ {staySavedToast}</span>
+                <button
+                  type="button"
+                  onClick={() => setStaySavedToast(null)}
+                  className="text-[var(--text-muted)] hover:underline"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
+
+            {deviceSession && !deviceSession.is_device_remembered && !stayPromptDismissed && (
+              <section
+                aria-label="Keep signed in prompt"
+                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--accent-saffron)]/40 bg-[var(--accent-saffron-soft)] px-5 py-4"
+              >
+                <div className="space-y-1">
+                  <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                    Want to stay signed in on this device?
+                  </h2>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Your current session on{" "}
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      {deviceSession.device_label}
+                    </span>{" "}
+                    will end when you close the browser. Save your details to stay signed in for up to 90 days.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    isLoading={deviceRememberMutation.isPending}
+                    onClick={() => {
+                      deviceRememberMutation.mutate(
+                        { keep_signed_in: true, save_member_details: true },
+                        {
+                          onSuccess: () => {
+                            try {
+                              window.sessionStorage.setItem(
+                                "lexisprint_stay_signed_in_dismissed",
+                                "1",
+                              );
+                            } catch {
+                              // ignore storage errors
+                            }
+                            setStayPromptDismissed(true);
+                            setStaySavedToast(
+                              "Saved! You'll stay signed in on this device without needing to log in again.",
+                            );
+                          },
+                        },
+                      );
+                    }}
+                  >
+                    Yes, keep me signed in
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={deviceRememberMutation.isPending}
+                    onClick={() => {
+                      deviceRememberMutation.mutate(
+                        { keep_signed_in: false, save_member_details: true },
+                        {
+                          onSuccess: () => {
+                            try {
+                              window.sessionStorage.setItem(
+                                "lexisprint_stay_signed_in_dismissed",
+                                "1",
+                              );
+                            } catch {
+                              // ignore storage errors
+                            }
+                            setStayPromptDismissed(true);
+                            setStaySavedToast(
+                              "Your member details are saved for 1-click sign-in next time.",
+                            );
+                          },
+                        },
+                      );
+                    }}
+                  >
+                    Save details for quick sign-in
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      try {
+                        window.sessionStorage.setItem(
+                          "lexisprint_stay_signed_in_dismissed",
+                          "1",
+                        );
+                      } catch {
+                        // ignore storage errors
+                      }
+                      setStayPromptDismissed(true);
+                    }}
+                  >
+                    No thanks
+                  </Button>
+                </div>
+              </section>
+            )}
 
             {/* Hero Today Card */}
             <section
@@ -362,6 +526,64 @@ export function HomePage() {
               </div>
             </section>
 
+            {/* Overall Curriculum Progress (Done vs Remaining) */}
+            <section aria-label="Overall mastery progress">
+              <Card className="p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-mint-text)]">
+                      Overall Vocabulary Progress
+                    </p>
+                    <h2 className="mt-0.5 font-display text-lg font-bold text-[var(--text-primary)]">
+                      {overallProgress.mastered_items} of {overallProgress.total_items} words mastered ({overallProgress.completion_pct}% done)
+                    </h2>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded-full bg-[var(--accent-mint-soft)] px-3 py-1 font-mono font-semibold text-[var(--accent-mint-text)]">
+                      {overallProgress.seen_items} seen
+                    </span>
+                    <span className="rounded-full bg-[var(--bg-elevated)] px-3 py-1 font-mono font-semibold text-[var(--text-primary)]">
+                      {overallProgress.remaining_to_master} left to master
+                    </span>
+                    <Link
+                      to="/profile"
+                      className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-semibold text-[var(--accent-saffron-text)] hover:border-[var(--accent-saffron)]"
+                    >
+                      Focus settings →
+                    </Link>
+                  </div>
+                </div>
+
+                <div
+                  className="mt-3 h-3 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+                  role="progressbar"
+                  aria-label="Overall vocabulary mastery"
+                  aria-valuenow={overallProgress.mastered_items}
+                  aria-valuemin={0}
+                  aria-valuemax={Math.max(overallProgress.total_items, 1)}
+                >
+                  <div
+                    className="h-full rounded-full bg-[var(--accent-mint)] transition-all duration-300"
+                    style={{
+                      width: `${Math.min(100, overallProgress.completion_pct)}%`,
+                    }}
+                  />
+                </div>
+
+                {focusTracks.length > 0 && focusTracks.length < 4 && (
+                  <p className="mt-2.5 text-xs text-[var(--text-muted)]">
+                    Extra Daily Mix priority on:{" "}
+                    <span className="font-semibold text-[var(--text-primary)]">
+                      {focusTracks
+                        .map((t) => TRACK_META[t]?.label ?? t)
+                        .join(", ")}
+                    </span>
+                  </p>
+                )}
+              </Card>
+            </section>
+
             {/* 4 Practice Track Cards */}
             <section aria-labelledby="tracks-heading" className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -412,9 +634,17 @@ export function HomePage() {
                               {meta.icon}
                             </span>
                             <div>
-                              <h3 className="text-base font-bold text-[var(--text-primary)]">
-                                {trackItem.label}
-                              </h3>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="text-base font-bold text-[var(--text-primary)]">
+                                  {trackItem.label}
+                                </h3>
+                                {(trackItem.is_focus || activeFocusSet.has(trackItem.track)) &&
+                                  focusTracks.length < 4 && (
+                                    <span className="rounded-full bg-[var(--accent-saffron-soft)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--accent-saffron-text)]">
+                                      3x Focus
+                                    </span>
+                                  )}
+                              </div>
                               <p className="text-xs text-[var(--text-muted)]">
                                 {meta.tagline}
                               </p>
@@ -432,6 +662,10 @@ export function HomePage() {
                         </div>
 
                         <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-medium text-[var(--text-muted)]">
+                          <span className="font-mono tabular-nums">
+                            {trackItem.mastered_items}/{trackItem.total_items} mastered ({Math.max(0, trackItem.total_items - trackItem.mastered_items)} left)
+                          </span>
+                          <span>•</span>
                           <span className="font-mono tabular-nums">
                             {trackItem.seen_items}/{trackItem.total_items} seen
                           </span>

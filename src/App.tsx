@@ -2,7 +2,6 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Suspense, lazy, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { setUnauthorizedHandler } from "./api/client";
-import { DevStatusBadge } from "./components/DevStatusBadge";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { OfflineBanner } from "./components/OfflineBanner";
 import { Spinner } from "./components/Spinner";
@@ -86,6 +85,11 @@ const ProgressPage = lazy(() =>
     default: m.ProgressPage,
   })),
 );
+const ProfilePage = lazy(() =>
+  import("./pages/ProfilePage").then((m) => ({
+    default: m.ProfilePage,
+  })),
+);
 const SettingsPage = lazy(() =>
   import("./features/settings/SettingsPage").then((m) => ({
     default: m.SettingsPage,
@@ -136,7 +140,7 @@ export function AppRoutes() {
           <Route path="/vault" element={<Navigate to="/library" replace />} />
           <Route path="/library/:id" element={<LibraryDetailPage />} />
           <Route path="/progress" element={<ProgressPage />} />
-          <Route path="/profile" element={<Navigate to="/progress" replace />} />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="/leeches" element={<LeechesPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
@@ -164,7 +168,6 @@ export default function App() {
         <OfflineBanner />
         <BrowserRouter>
           <AppRoutes />
-          <DevStatusBadge />
         </BrowserRouter>
       </ErrorBoundary>
     </QueryClientProvider>

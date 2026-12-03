@@ -25,6 +25,7 @@ export function FloatingLabelInput({
   rightElement,
   id,
   className = "",
+  placeholder: customPlaceholder,
   onFocus,
   onBlur,
   ...rest
@@ -45,7 +46,7 @@ export function FloatingLabelInput({
           value={value}
           aria-invalid={Boolean(error)}
           aria-describedby={errorId ?? hintId}
-          placeholder=" "
+          placeholder={floated ? customPlaceholder ?? " " : " "}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);
@@ -54,7 +55,7 @@ export function FloatingLabelInput({
             setFocused(false);
             onBlur?.(e);
           }}
-          className={`peer min-h-[58px] w-full rounded-2xl border bg-[var(--bg-surface)] px-4 pb-2 pt-6 text-sm text-[var(--text-primary)] transition-colors focus:outline-none focus:ring-2 ${
+          className={`peer min-h-[58px] w-full rounded-2xl border bg-[var(--bg-surface)] px-4 pb-2 pt-6 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/70 transition-colors focus:outline-none focus:ring-2 ${
             rightElement && isValid && !error
               ? "pr-24"
               : rightElement
@@ -72,7 +73,7 @@ export function FloatingLabelInput({
 
         <label
           htmlFor={inputId}
-          className={`pointer-events-none absolute left-4 origin-left transition-all duration-150 ${
+          className={`pointer-events-none absolute left-4 right-4 truncate origin-left transition-all duration-150 ${
             floated
               ? "top-1.5 text-[11px] font-semibold tracking-wide"
               : "top-1/2 -translate-y-1/2 text-sm font-medium"

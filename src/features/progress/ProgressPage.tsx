@@ -45,12 +45,20 @@ export function ProgressPage() {
               {displayName} — Level/XP history, track mastery, retention trends, and account settings.
             </p>
           </div>
-          <Link
-            to="/settings"
-            className="btn-chunky inline-flex min-h-[42px] items-center justify-center rounded-xl bg-[var(--accent-saffron)] px-4 py-2 text-sm font-bold text-[var(--text-on-saffron)] hover:bg-[var(--accent-saffron-hover)]"
-          >
-            Settings &amp; Backup →
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/profile"
+              className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent-violet)]"
+            >
+              ← My Profile
+            </Link>
+            <Link
+              to="/settings"
+              className="btn-chunky inline-flex min-h-[42px] items-center justify-center rounded-xl bg-[var(--accent-saffron)] px-4 py-2 text-sm font-bold text-[var(--text-on-saffron)] hover:bg-[var(--accent-saffron-hover)]"
+            >
+              Settings &amp; Backup →
+            </Link>
+          </div>
         </div>
 
         {(homeQuery.isLoading || analyticsQuery.isLoading) && (

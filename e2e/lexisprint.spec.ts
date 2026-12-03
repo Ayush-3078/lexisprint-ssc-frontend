@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { registerViaOtpAndSignIn } from "./authHelpers";
 
 const TEST_EMAIL = `e2e_${Date.now()}@e2e.lexisprint.local`;
 const TEST_PASSWORD = "StrongSSC!Password9";
@@ -42,19 +43,19 @@ test.describe.serial("LexiSprint SSC Full Browser E2E", () => {
     const pageErrors: string[] = [];
     attachUnhandledErrorGuard(page, pageErrors);
 
-    await page.goto("/register");
-    await page.getByLabel(/Name/i).fill("E2E Aspirant");
-    await page.getByLabel(/^Email$/i).fill(TEST_EMAIL);
-    await page.getByLabel(/^Password$/i).fill(TEST_PASSWORD);
-    await page.getByRole("button", { name: /Create account/i }).click();
+    await registerViaOtpAndSignIn(page, {
+      email: TEST_EMAIL,
+      password: TEST_PASSWORD,
+      name: "E2E Aspirant",
+    });
 
-    await expect(page).toHaveURL(/\/onboarding$/);
-    await page.getByLabel(/Synonyms & Everyday Fluency/i).check({ force: true });
+    await expect(page).toHaveURL(/\/onboarding$/, { timeout: 10000 });
+    await page.getByLabel(/SSC CGL/i).check({ force: true });
     await page.getByRole("button", { name: /Start my LexiSprint/i }).click();
 
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(
-      page.getByRole("heading", { name: /Good (morning|afternoon|evening), E2E Aspirant/i }),
+      page.getByRole("heading", { name: /Good (morning|afternoon|evening), E2E/i }),
     ).toBeVisible();
 
     // Set daily_new_limit = 5 in Settings so Test 2 completes a 5-card queue
@@ -238,7 +239,7 @@ test.describe.serial("LexiSprint SSC Full Browser E2E", () => {
     await obdurateLink.click();
 
     await expect(page).toHaveURL(/\/library\/\d+$/);
-    await expect(page.getByRole("heading", { name: "Obdurate" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Obdurate", level: 1 })).toBeVisible();
 
     const bmBtn = page.getByRole("button", { name: /Bookmark/i });
     const wasBookmarked = (await bmBtn.textContent())?.includes("★");

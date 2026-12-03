@@ -31,9 +31,9 @@ const DESKTOP_NAV_ITEMS: NavItem[] = [
     matchPrefix: ["/library", "/vault", "/practice/mistakes", "/leeches"],
   },
   {
-    to: "/progress",
+    to: "/profile",
     label: "Profile & Stats",
-    matchPrefix: ["/progress", "/profile", "/analytics", "/settings"],
+    matchPrefix: ["/profile", "/progress", "/analytics", "/settings"],
   },
 ];
 
@@ -53,10 +53,10 @@ const MOBILE_TABS: NavItem[] = [
     matchPrefix: ["/library", "/vault", "/practice/mistakes", "/leeches"],
   },
   {
-    to: "/progress",
+    to: "/profile",
     label: "Profile",
     icon: "◔",
-    matchPrefix: ["/progress", "/profile", "/analytics", "/settings"],
+    matchPrefix: ["/profile", "/progress", "/analytics", "/settings"],
   },
 ];
 

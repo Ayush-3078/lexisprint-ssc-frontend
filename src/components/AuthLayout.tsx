@@ -72,13 +72,13 @@ export function AuthLayout({
       {/* LEFT / TOP: The Flashcard Stage (decorative visual showcase) */}
       <aside
         aria-label="LexiSprint product preview"
-        className="relative flex min-h-[220px] flex-col justify-between border-b border-[var(--border-subtle)]/60 lg:min-h-screen lg:border-b-0 lg:border-r"
+        className="relative flex min-h-[220px] flex-col justify-between border-b border-[var(--border-subtle)]/60 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r"
       >
         <FlashcardStage welcomeFly={welcomeActive} pointerNorm={pointerNorm} />
       </aside>
 
       {/* RIGHT / BOTTOM SHEET: Frosted-Glass Auth Form Panel */}
-      <main className="relative z-10 -mt-4 flex flex-1 items-center justify-center rounded-t-3xl bg-[var(--bg-canvas)] px-4 py-8 sm:px-8 lg:mt-0 lg:rounded-none lg:px-10 lg:py-10">
+      <main className="relative z-10 -mt-4 flex flex-1 items-center justify-center rounded-t-3xl bg-[var(--bg-canvas)] px-4 pt-8 pb-10 sm:px-8 lg:mt-0 lg:rounded-none lg:px-10 lg:pt-20 lg:pb-12">
         {/* Subtle ambient accent behind frosted-glass panel */}
         <div
           aria-hidden="true"

@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { registerViaOtpAndSignIn } from "./authHelpers";
 
 const TEST_EMAIL = `e2e_auth_${Date.now()}@e2e.lexisprint.local`;
 const TEST_PASSWORD = "StrongAuth!Password9";
@@ -234,7 +235,7 @@ test.describe.serial("Step 10 Auth Experience E2E, Visuals, Perf & A11y", () => 
     expect(errors).toEqual([]);
   });
 
-  test("3. Register -> happy mascot capture -> Onboarding -> Logout -> Wrong password -> Keyboard-only Login -> Mobile smoke", async ({
+  test("3. OTP Register -> Login -> Onboarding survey -> Dashboard progress & Profile -> Already-logged-in redirect -> Wrong password -> Mobile Login", async ({
     browser,
   }) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -242,26 +243,37 @@ test.describe.serial("Step 10 Auth Experience E2E, Visuals, Perf & A11y", () => 
     const errors: string[] = [];
     attachRuntimeErrorGuards(page, errors);
 
-    await page.goto("/register");
-    await page.getByLabel(/Name \(optional\)/i).fill("Auth E2E");
-    await page.getByLabel(/^Email$/i).fill(TEST_EMAIL);
-    await page.getByLabel(/^Password$/i).fill(TEST_PASSWORD);
-    await expect(page.getByText(/Strong/i)).toBeVisible();
-
-    await page.getByRole("button", { name: /^Create account$/i }).click();
-    // Capture happy state during ~480ms welcome transition
-    await expect(page.getByTestId("spark-mascot")).toHaveAttribute("data-mood", "happy");
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "mascot-happy.png"),
-      fullPage: false,
+    await registerViaOtpAndSignIn(page, {
+      email: TEST_EMAIL,
+      password: TEST_PASSWORD,
+      name: "Auth E2E",
     });
 
     await expect(page).toHaveURL(/\/onboarding$/, { timeout: 10000 });
-    await page.getByLabel(/All-Round Word Mastery/i).check({ force: true });
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "onboarding-dark-1440.png"),
+      fullPage: true,
+    });
+    await page.getByLabel(/Everyday Fluency/i).check({ force: true });
+    await page.getByLabel(/Intermediate/i).check({ force: true });
     await page.getByLabel(/Regular/i).check({ force: true });
     await page.getByRole("button", { name: /Start my LexiSprint/i }).click();
 
     await expect(page).toHaveURL(/\/dashboard$/, { timeout: 10000 });
+    await expect(page.getByText(/Overall Vocabulary Progress/i)).toBeVisible();
+    await expect(page.getByText(/FE: OK/i)).toHaveCount(0);
+
+    // Already-logged-in user visiting /login is sent straight back to Home dashboard
+    await page.goto("/login");
+    await expect(page).toHaveURL(/\/dashboard$/, { timeout: 10000 });
+
+    // Separate Profile page shows verified badge & learner background/goals
+    await page.goto("/profile");
+    await expect(page.getByText(/✓ Email Verified/i)).toBeVisible();
+    await page.getByLabel(/What I already know comfortably/i).fill("Core everyday verbs");
+    await page.getByRole("button", { name: /Save Profile/i }).click();
+    await expect(page.getByText(/Learner profile saved/i)).toBeVisible();
+
     await page.getByRole("button", { name: /Logout/i }).click();
     await expect(page).toHaveURL(/\/login$/);
 

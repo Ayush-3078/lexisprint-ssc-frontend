@@ -83,9 +83,10 @@ describe("Auth forms validation and server errors", () => {
     unmount();
 
     renderWithQuery(<RegisterPage />);
+    await user.type(screen.getByLabelText("First name"), "Dup");
+    await user.type(screen.getByLabelText("Surname"), "User");
     await user.type(screen.getByLabelText("Email"), "dup@example.com");
-    await user.type(screen.getByLabelText("Password"), "StrongPass!987");
-    await user.click(screen.getByRole("button", { name: /create account/i }));
+    await user.click(screen.getByRole("button", { name: /Send 6-digit code/i }));
 
     await waitFor(() => {
       expect(

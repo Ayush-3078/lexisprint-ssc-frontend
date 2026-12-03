@@ -53,7 +53,11 @@ function isMutatingMethod(method: string): boolean {
 }
 
 function isLoginOrRegisterEndpoint(path: string): boolean {
-  return path.startsWith("/api/auth/login") || path.startsWith("/api/auth/register");
+  return (
+    path.startsWith("/api/auth/login") ||
+    path.startsWith("/api/auth/register") ||
+    path.startsWith("/api/auth/device")
+  );
 }
 
 function extractErrorFields(

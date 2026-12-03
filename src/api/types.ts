@@ -1,5 +1,26 @@
 export type TargetExam = "tier1" | "tier2" | "both";
 
+export type LearningReason =
+  | "ssc_cgl"
+  | "daily_fluency"
+  | "academic_reading"
+  | "career_interviews"
+  | "general";
+
+export type CurrentLevel = "beginner" | "intermediate" | "advanced";
+
+export interface LearnerProfile {
+  learning_reason: LearningReason;
+  current_level: CurrentLevel;
+  focus_tracks: PracticeTrack[];
+  known_topics_note: string;
+  learning_goals_note: string;
+  weekly_study_days: number;
+  daily_minutes_goal: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface Preferences {
   target_exam: TargetExam;
   daily_new_limit: number;
@@ -15,10 +36,41 @@ export interface Preferences {
 export interface User {
   id: number;
   email: string;
+  email_verified?: boolean;
+  first_name?: string;
+  last_name?: string;
   name: string;
   display_name: string;
   xp_total: number;
+  date_joined?: string;
   preferences: Preferences;
+  profile?: LearnerProfile;
+}
+
+export interface RequestOtpResponse {
+  detail: string;
+  email: string;
+  expires_in_seconds: number;
+  resend_cooldown_seconds: number;
+  delivery_mode: "brevo" | "dev_console";
+  dev_otp_preview?: string;
+}
+
+export interface VerifyOtpResponse {
+  verified: boolean;
+  email: string;
+  verification_token: string;
+}
+
+export interface CompleteOtpResponse {
+  created: boolean;
+  email: string;
+  email_verified: boolean;
+  message: string;
+}
+
+export interface ProfilePayload extends AuthPayload {
+  profile: LearnerProfile;
 }
 
 export interface StreakStats {
@@ -29,9 +81,33 @@ export interface StreakStats {
   freeze_used_on?: string | null;
 }
 
+export interface DeviceSessionInfo {
+  is_device_remembered: boolean;
+  quick_sign_in_saved: boolean;
+  device_label: string;
+}
+
+export interface SavedDeviceMember {
+  email: string;
+  first_name: string;
+  last_name: string;
+  name: string;
+  display_name: string;
+  email_verified: boolean;
+  device_label: string;
+  auto_sign_in: boolean;
+  last_used_at: string;
+}
+
+export interface DeviceStatusResponse {
+  recognized: boolean;
+  member?: SavedDeviceMember;
+}
+
 export interface AuthPayload {
   user: User;
   streak: StreakStats;
+  device_session?: DeviceSessionInfo;
 }
 
 export interface StudySummary {
@@ -383,6 +459,16 @@ export interface TrackSummary {
   accuracy: number | null;
   can_start: boolean;
   min_pool_message: string;
+  is_focus?: boolean;
+}
+
+export interface OverallProgressSummary {
+  total_items: number;
+  seen_items: number;
+  mastered_items: number;
+  remaining_to_master: number;
+  unseen_items: number;
+  completion_pct: number;
 }
 
 export interface WeekActivityDay {
@@ -414,6 +500,10 @@ export interface PracticeHomeResponse {
   mistakes_total: number;
   word_of_the_day: WordOfTheDay | null;
   suggested_next_track: PracticeTrack;
+  focus_tracks?: PracticeTrack[];
+  learning_reason?: LearningReason;
+  current_level?: CurrentLevel;
+  overall_progress?: OverallProgressSummary;
 }
 
 export interface PracticeQuestionPrompt {

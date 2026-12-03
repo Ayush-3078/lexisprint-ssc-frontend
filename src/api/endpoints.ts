@@ -3,7 +3,12 @@ import type {
   AnalyticsImportResponse,
   AnalyticsOverview,
   AuthPayload,
+  CompleteOtpResponse,
+  CurrentLevel,
+  DeviceSessionInfo,
+  DeviceStatusResponse,
   HealthStatus,
+  LearningReason,
   LeechListResponse,
   PracticeAnswerResponse,
   PracticeHomeResponse,
@@ -12,11 +17,13 @@ import type {
   PracticeTrack,
   PracticeTrackFilter,
   Preferences,
+  ProfilePayload,
   QuizHistoryResponse,
   QuizMode,
   QuizPreset,
   QuizSessionInProgress,
   QuizSessionResult,
+  RequestOtpResponse,
   ReviewRating,
   ReviewSubmitResponse,
   StudyMode,
@@ -24,6 +31,7 @@ import type {
   StudySummary,
   TargetExam,
   TrackSummary,
+  VerifyOtpResponse,
   VocabItemDetail,
   VocabLibraryItem,
   VocabLibraryResponse,
@@ -43,10 +51,47 @@ export function fetchMe(): Promise<AuthPayload> {
   return apiFetch<AuthPayload>("/api/auth/me/");
 }
 
-export function login(payload: { email: string; password: string }): Promise<AuthPayload> {
+export function login(payload: {
+  email: string;
+  password: string;
+  remember_me?: boolean;
+  save_member_details?: boolean;
+}): Promise<AuthPayload> {
   return apiFetch<AuthPayload>("/api/auth/login/", {
     method: "POST",
     body: payload,
+  });
+}
+
+export function fetchDeviceStatus(): Promise<DeviceStatusResponse> {
+  return apiFetch<DeviceStatusResponse>("/api/auth/device/");
+}
+
+export function loginWithSavedDevice(payload?: {
+  keep_signed_in?: boolean;
+}): Promise<AuthPayload> {
+  return apiFetch<AuthPayload>("/api/auth/device/login/", {
+    method: "POST",
+    body: payload ?? {},
+  });
+}
+
+export function updateDevicePersistence(payload: {
+  keep_signed_in: boolean;
+  save_member_details?: boolean;
+}): Promise<{ ok: boolean; device_session: DeviceSessionInfo }> {
+  return apiFetch<{ ok: boolean; device_session: DeviceSessionInfo }>(
+    "/api/auth/device/remember/",
+    {
+      method: "POST",
+      body: payload,
+    },
+  );
+}
+
+export function forgetSavedDevice(): Promise<{ ok: boolean; recognized: boolean }> {
+  return apiFetch<{ ok: boolean; recognized: boolean }>("/api/auth/device/forget/", {
+    method: "POST",
   });
 }
 
@@ -61,9 +106,70 @@ export function register(payload: {
   });
 }
 
-export function logout(): Promise<{ ok: boolean }> {
+export function requestRegistrationOtp(payload: {
+  email: string;
+  first_name: string;
+  last_name: string;
+}): Promise<RequestOtpResponse> {
+  return apiFetch<RequestOtpResponse>("/api/auth/register/request-otp/", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function verifyRegistrationOtp(payload: {
+  email: string;
+  otp: string;
+}): Promise<VerifyOtpResponse> {
+  return apiFetch<VerifyOtpResponse>("/api/auth/register/verify-otp/", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function completeOtpRegistration(payload: {
+  email: string;
+  verification_token: string;
+  password: string;
+  confirm_password: string;
+  first_name: string;
+  last_name: string;
+}): Promise<CompleteOtpResponse> {
+  return apiFetch<CompleteOtpResponse>("/api/auth/register/complete/", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export interface UpdateProfilePayload {
+  first_name?: string;
+  last_name?: string;
+  name?: string;
+  display_name?: string;
+  learning_reason?: LearningReason;
+  current_level?: CurrentLevel;
+  focus_tracks?: PracticeTrack[];
+  known_topics_note?: string;
+  learning_goals_note?: string;
+  weekly_study_days?: number;
+  daily_minutes_goal?: number;
+}
+
+export function fetchProfile(): Promise<ProfilePayload> {
+  return apiFetch<ProfilePayload>("/api/auth/profile/");
+}
+
+export function updateProfile(payload: UpdateProfilePayload): Promise<ProfilePayload> {
+  return apiFetch<ProfilePayload>("/api/auth/profile/", {
+    method: "PATCH",
+    body: payload,
+  });
+}
+
+export function logout(payload?: { forget_device?: boolean }): Promise<{ ok: boolean }> {
   return apiFetch<{ ok: boolean }>("/api/auth/logout/", {
     method: "POST",
+    ...(payload !== undefined ? { body: payload } : {}),
   });
 }
 

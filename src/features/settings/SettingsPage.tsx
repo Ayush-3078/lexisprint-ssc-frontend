@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import { Link, useNavigate } from "react-router";
 import {
   downloadAnalyticsExport,
   importAnalyticsBackup,
@@ -12,7 +13,13 @@ import { Card } from "../../components/Card";
 import { ErrorMessage } from "../../components/ErrorMessage";
 import { Input } from "../../components/Input";
 import { STUDY_SUMMARY_QUERY_KEY } from "../../lib/queryClient";
-import { useAuth, useUpdatePreferencesMutation } from "../auth/useAuth";
+import {
+  useAuth,
+  useDeviceRememberMutation,
+  useForgetDeviceMutation,
+  useLogoutMutation,
+  useUpdatePreferencesMutation,
+} from "../auth/useAuth";
 import {
   DAILY_XP_PRESETS,
   resolveDisplayName,
@@ -20,9 +27,14 @@ import {
 } from "../practice/trackMeta";
 
 export function SettingsPage() {
-  const { user } = useAuth();
+  const { user, deviceSession } = useAuth();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const updatePrefs = useUpdatePreferencesMutation();
+  const deviceRememberMutation = useDeviceRememberMutation();
+  const forgetDeviceMutation = useForgetDeviceMutation();
+  const logoutMutation = useLogoutMutation();
+  const [deviceNotice, setDeviceNotice] = useState<string | null>(null);
 
   const [displayName, setDisplayName] = useState<string>(() =>
     resolveDisplayName(user?.id, user?.display_name ?? user?.name),
@@ -150,16 +162,24 @@ export function SettingsPage() {
       <AppHeader />
 
       <main className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:py-8">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-saffron-text)]">
-            Account &amp; Calibration
-          </p>
-          <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-            Settings &amp; Data Portability
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Tune daily XP habit, FSRS target retention, theme, or export/restore your JSON backup.
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-saffron-text)]">
+              Account &amp; Calibration
+            </p>
+            <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+              Settings &amp; Data Portability
+            </h1>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
+              Tune daily XP habit, FSRS target retention, theme, or export/restore your JSON backup.
+            </p>
+          </div>
+          <Link
+            to="/profile"
+            className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-violet)]"
+          >
+            ← My Profile
+          </Link>
         </div>
 
         <Card>
@@ -309,6 +329,116 @@ export function SettingsPage() {
               Save Preferences
             </Button>
           </form>
+        </Card>
+
+        <Card className="space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                This Device &amp; Sign-In
+              </h2>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
+                Control whether{" "}
+                <span className="font-semibold text-[var(--text-primary)]">
+                  {deviceSession?.device_label ?? "this browser"}
+                </span>{" "}
+                keeps you signed in automatically and saves your member details for 1-click sign-in.
+              </p>
+            </div>
+            <span
+              className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
+                deviceSession?.is_device_remembered
+                  ? "bg-[var(--accent-mint-soft)] text-[var(--accent-mint-text)]"
+                  : "bg-[var(--bg-elevated)] text-[var(--text-muted)]"
+              }`}
+            >
+              {deviceSession?.is_device_remembered
+                ? "✓ Kept signed in (90 days)"
+                : "Session-only right now"}
+            </span>
+          </div>
+
+          {deviceNotice && (
+            <div
+              role="status"
+              className="rounded-xl border border-[var(--accent-mint)] bg-[var(--accent-mint-soft)] px-3.5 py-2.5 text-xs font-medium text-[var(--accent-mint-text)]"
+            >
+              {deviceNotice}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3">
+            {!deviceSession?.is_device_remembered ? (
+              <Button
+                type="button"
+                isLoading={deviceRememberMutation.isPending}
+                onClick={() => {
+                  deviceRememberMutation.mutate(
+                    { keep_signed_in: true, save_member_details: true },
+                    {
+                      onSuccess: () =>
+                        setDeviceNotice(
+                          "You'll stay signed in on this device for up to 90 days.",
+                        ),
+                    },
+                  );
+                }}
+              >
+                Keep me signed in on this device
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="secondary"
+                isLoading={deviceRememberMutation.isPending}
+                onClick={() => {
+                  deviceRememberMutation.mutate(
+                    { keep_signed_in: false, save_member_details: true },
+                    {
+                      onSuccess: () =>
+                        setDeviceNotice(
+                          "Switched to session-only mode. Your member details remain saved for 1-click sign-in.",
+                        ),
+                    },
+                  );
+                }}
+              >
+                Switch to session-only
+              </Button>
+            )}
+
+            {(deviceSession?.quick_sign_in_saved || deviceSession?.is_device_remembered) && (
+              <Button
+                type="button"
+                variant="secondary"
+                isLoading={forgetDeviceMutation.isPending}
+                onClick={() => {
+                  forgetDeviceMutation.mutate(undefined, {
+                    onSuccess: () =>
+                      setDeviceNotice("Removed saved member details from this device."),
+                  });
+                }}
+              >
+                Forget saved details
+              </Button>
+            )}
+
+            <Button
+              type="button"
+              variant="ghost"
+              isLoading={logoutMutation.isPending}
+              onClick={() => {
+                logoutMutation.mutate(
+                  { forget_device: true },
+                  {
+                    onSuccess: () => navigate("/login", { replace: true }),
+                  },
+                );
+              }}
+            >
+              Sign out &amp; forget device
+            </Button>
+          </div>
         </Card>
 
         <Card className="space-y-5">

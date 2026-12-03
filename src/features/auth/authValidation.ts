@@ -2,6 +2,14 @@ import { ApiError } from "../../api/client";
 
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export function validateRequiredName(
+  rawValue: string,
+  fieldLabel: string,
+): string | undefined {
+  if (!rawValue.trim()) return `${fieldLabel} is required.`;
+  return undefined;
+}
+
 export function validateEmail(rawEmail: string): string | undefined {
   const trimmed = rawEmail.trim();
   if (!trimmed) return "Email is required.";
@@ -17,6 +25,22 @@ export function validateLoginPassword(password: string): string | undefined {
 export function validateRegisterPassword(password: string): string | undefined {
   if (!password) return "Password is required.";
   if (password.length < 8) return "Password must be at least 8 characters.";
+  return undefined;
+}
+
+export function validateConfirmPassword(
+  password: string,
+  confirmPassword: string,
+): string | undefined {
+  if (!confirmPassword) return "Please confirm your password.";
+  if (password !== confirmPassword) return "Passwords do not match.";
+  return undefined;
+}
+
+export function validateOtpCode(otp: string): string | undefined {
+  const cleaned = otp.trim();
+  if (!cleaned) return "Enter the 6-digit verification code.";
+  if (!/^\d{6}$/.test(cleaned)) return "Verification code must be 6 digits.";
   return undefined;
 }
 

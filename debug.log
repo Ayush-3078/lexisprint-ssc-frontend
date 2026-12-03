@@ -1,0 +1,129 @@
+[1202/140004.556:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/140004.604:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/140004.667:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/140009.567:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/140019.572:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/140039.584:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/140213.193:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/140213.231:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/140213.293:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/140218.205:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/140228.222:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/140314.558:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/140314.589:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/140314.645:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/140319.562:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/140329.575:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/140349.582:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165207.676:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165207.915:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/165208.171:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/165212.695:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165222.704:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165244.012:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165244.039:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/165244.096:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/165249.015:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165259.021:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165301.395:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165301.429:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/165301.498:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/165306.407:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165316.422:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165433.277:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165433.311:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/165433.372:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/165438.288:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165448.303:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165508.321:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165524.776:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165524.811:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/165524.874:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/165720.754:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165720.792:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/165720.847:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/165725.758:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165735.765:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165755.775:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/165821.929:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1202/165822.029:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=10
+[1202/165822.129:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=20
+[1202/165822.689:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1202/165822.828:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1202/165822.928:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=10
+[1202/165823.029:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=20
+[1202/165832.589:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1202/165832.649:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1202/165832.688:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=10
+[1202/165832.748:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=10
+[1202/165832.789:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=20
+[1202/165832.849:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=20
+[1202/165834.178:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1202/165834.279:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=10
+[1202/171020.637:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/171020.690:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/171020.747:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/171025.654:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/171035.662:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/171055.676:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/171135.875:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1202/171135.974:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=10
+[1202/171136.074:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=20
+[1202/171137.459:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1202/204501.648:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204501.843:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/204502.100:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/204506.659:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204516.669:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204536.688:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204539.005:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204539.040:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/204539.104:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/204544.022:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204554.041:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204558.444:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204558.475:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/204558.531:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/204600.742:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204605.751:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204818.948:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204818.988:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/204819.044:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/204823.954:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204833.971:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204853.982:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204909.663:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204909.694:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/204909.750:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/204914.668:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/204918.640:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1202/204918.739:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=10
+[1202/204918.840:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=20
+[1202/204924.679:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/205114.254:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/205114.295:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/205114.365:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/205119.259:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/205129.273:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/205149.286:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/205213.081:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1202/205213.166:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=10
+[1202/205213.266:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=20
+[1202/205213.686:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1202/205213.835:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1202/205213.936:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=10
+[1202/205223.292:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1202/205223.372:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1202/205223.391:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=10
+[1202/205223.472:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=10
+[1202/205223.493:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=20
+[1202/221909.437:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/221909.614:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1202/221910.965:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1202/221914.441:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/221924.455:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/221944.470:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1202/222013.887:WARNING:services\audio\sync_reader.cc:168] ASR: No room in socket buffer.: The pipe is being closed. (0xE8)
+[1202/222013.987:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=10
+[1202/222014.086:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=20
+[1202/222014.187:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=30
