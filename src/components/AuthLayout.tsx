@@ -78,7 +78,16 @@ export function AuthLayout({
       </aside>
 
       {/* RIGHT / BOTTOM SHEET: Frosted-Glass Auth Form Panel */}
-      <main className="relative z-10 -mt-5 flex flex-1 items-center justify-center rounded-t-3xl bg-[var(--bg-canvas)] px-4 py-8 sm:px-8 lg:mt-0 lg:rounded-none lg:px-10 lg:py-12">
+      <main className="relative z-10 -mt-4 flex flex-1 items-center justify-center rounded-t-3xl bg-[var(--bg-canvas)] px-4 py-8 sm:px-8 lg:mt-0 lg:rounded-none lg:px-10 lg:py-10">
+        {/* Subtle ambient accent behind frosted-glass panel */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-70"
+          style={{
+            background:
+              "radial-gradient(circle at 52% 46%, rgba(255, 176, 32, 0.08), transparent 58%)",
+          }}
+        />
         {/* Welcome ambient glow */}
         {welcomeActive && (
           <div

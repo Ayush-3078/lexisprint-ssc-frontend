@@ -213,10 +213,19 @@
 
 .backface-hidden {
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .rotate-y-180 {
   transform: rotateY(180deg);
+}
+
+.flashcard-3d-grid {
+  display: grid;
+}
+
+.flashcard-3d-face {
+  grid-area: 1 / 1;
 }
 
 /* Auth Flashcard Stage, frosted-glass panel & Spark motion (transform/opacity only) */

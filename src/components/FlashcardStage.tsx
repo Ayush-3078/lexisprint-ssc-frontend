@@ -85,10 +85,10 @@ const STAGE_CARDS: StageCardEntry[] = [
 ];
 
 const ORBIT_BADGES = [
-  { icon: "≈", label: "Synonyms", pos: "-top-5 left-0", anim: "animate-orbit-a", tone: "var(--accent-violet-soft)", text: "var(--accent-violet-text)" },
-  { icon: "⇄", label: "Antonyms", pos: "-top-3 right-0", anim: "animate-orbit-b", tone: "var(--accent-coral-soft)", text: "var(--accent-coral-text)" },
-  { icon: "❝", label: "Idioms", pos: "-bottom-3 left-0", anim: "animate-orbit-b", tone: "var(--accent-saffron-soft)", text: "var(--accent-saffron-text)" },
-  { icon: "1", label: "One-Word", pos: "-bottom-2 right-0", anim: "animate-orbit-a", tone: "var(--accent-mint-soft)", text: "var(--accent-mint-text)" },
+  { icon: "≈", label: "Synonyms", pos: "-top-9 left-1", anim: "animate-orbit-a", tone: "var(--accent-violet-soft)", text: "var(--accent-violet-text)" },
+  { icon: "⇄", label: "Antonyms", pos: "-top-7 right-1", anim: "animate-orbit-b", tone: "var(--accent-coral-soft)", text: "var(--accent-coral-text)" },
+  { icon: "❝", label: "Idioms", pos: "-bottom-2 left-2", anim: "animate-orbit-b", tone: "var(--accent-saffron-soft)", text: "var(--accent-saffron-text)" },
+  { icon: "1", label: "One-Word", pos: "-bottom-1 right-2", anim: "animate-orbit-a", tone: "var(--accent-mint-soft)", text: "var(--accent-mint-text)" },
 ] as const;
 
 const FEATURE_PILLS = [
@@ -193,20 +193,19 @@ export function FlashcardStage({
   return (
     <div
       aria-hidden="true"
-      className="auth-theme-fade relative flex h-full w-full flex-col justify-between overflow-hidden px-5 py-6 sm:px-8 lg:px-12 lg:py-10"
+      className="auth-theme-fade relative flex h-full w-full flex-col justify-between overflow-hidden px-5 pt-6 pb-10 sm:px-8 sm:pb-12 lg:px-12 lg:py-10"
       style={{ background: "var(--auth-stage-bg)" }}
     >
-      {/* Subtle dot grid + fine grain */}
+      {/* Subtle architectural dot grid */}
       <div className="auth-dot-grid pointer-events-none absolute inset-0 opacity-85" />
-      <svg
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.04] dark:opacity-[0.06]"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <filter id="auth-grain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch" />
-        </filter>
-        <rect width="100%" height="100%" filter="url(#auth-grain)" />
-      </svg>
+      {/* Soft spotlight behind flashcard stack */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 54%, rgba(255, 176, 32, 0.14), transparent 52%)",
+        }}
+      />
 
       {/* Top headline copy */}
       <div className="relative z-10 max-w-lg">
@@ -270,13 +269,13 @@ export function FlashcardStage({
             <div
               data-testid="flashcard-stage-card"
               data-flipped={flipped ? "true" : "false"}
-              className={`preserve-3d relative w-full rounded-3xl transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                compact ? "min-h-[144px]" : "min-h-[144px] lg:min-h-[224px]"
+              className={`preserve-3d flashcard-3d-grid relative w-full rounded-3xl transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                compact ? "min-h-[156px]" : "min-h-[156px] lg:min-h-[252px]"
               } ${flipped ? "rotate-y-180" : ""}`}
             >
               {/* FRONT FACE */}
               <div
-                className="backface-hidden absolute inset-0 flex flex-col justify-between rounded-3xl border border-[var(--border-strong)]/75 p-4 sm:p-5 lg:p-6"
+                className="flashcard-3d-face backface-hidden flex flex-col justify-between rounded-3xl border border-[var(--border-strong)]/75 p-4 sm:p-5 lg:p-6"
                 style={{
                   background: "var(--auth-card-front)",
                   boxShadow: "var(--auth-card-shadow)",
@@ -317,7 +316,7 @@ export function FlashcardStage({
 
               {/* BACK FACE */}
               <div
-                className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-3xl border border-[var(--accent-saffron)]/50 p-4 sm:p-5 lg:p-6"
+                className="flashcard-3d-face backface-hidden rotate-y-180 flex flex-col justify-between gap-3 rounded-3xl border border-[var(--accent-saffron)]/50 p-4 sm:p-5 lg:p-6"
                 style={{
                   background: "var(--auth-card-back)",
                   boxShadow: "var(--auth-card-shadow)",
@@ -338,7 +337,7 @@ export function FlashcardStage({
                 </div>
 
                 {!compact && (
-                  <div className="hidden space-y-2 py-2 lg:block">
+                  <div className="hidden space-y-2 lg:block">
                     <div className="flex flex-wrap gap-1.5">
                       {card.synonyms.slice(0, 3).map((syn) => (
                         <span
@@ -363,7 +362,7 @@ export function FlashcardStage({
                   </div>
                 )}
 
-                <div className="flex items-center justify-between font-mono text-[10px] text-[var(--accent-mint-text)]">
+                <div className="flex items-center justify-between border-t border-[var(--border-subtle)]/50 pt-2 font-mono text-[10px] text-[var(--accent-mint-text)]">
                   <span>✓ Syn / Ant Web</span>
                   <span>+10 XP</span>
                 </div>
