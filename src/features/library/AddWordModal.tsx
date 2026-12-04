@@ -12,9 +12,15 @@ interface AddWordModalProps {
   open: boolean;
   onClose: () => void;
   onCreated?: (item: VocabLibraryItem) => void;
+  initialHeadword?: string;
 }
 
-export function AddWordModal({ open, onClose, onCreated }: AddWordModalProps) {
+export function AddWordModal({
+  open,
+  onClose,
+  onCreated,
+  initialHeadword,
+}: AddWordModalProps) {
   const queryClient = useQueryClient();
 
   const [itemType, setItemType] = useState<CreateVocabItemPayload["item_type"]>("synonym");
@@ -30,6 +36,12 @@ export function AddWordModal({ open, onClose, onCreated }: AddWordModalProps) {
   const [emoji, setEmoji] = useState("");
   const [difficulty, setDifficulty] = useState("2");
   const [localError, setLocalError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open && initialHeadword !== undefined) {
+      setHeadword(initialHeadword);
+    }
+  }, [open, initialHeadword]);
 
   useEffect(() => {
     if (!open) return;

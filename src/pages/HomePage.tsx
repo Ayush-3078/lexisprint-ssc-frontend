@@ -12,6 +12,7 @@ import { Card } from "../components/Card";
 import { HomeSkeleton } from "../components/Skeleton";
 import { SparkMascot } from "../components/SparkMascot";
 import { useAuth, useDeviceRememberMutation } from "../features/auth/useAuth";
+import { HomeWordLookup } from "../features/lookup/HomeWordLookup";
 import {
   TRACK_META,
   displayLevel,
@@ -388,6 +389,9 @@ export function HomePage() {
                 </div>
               </section>
             )}
+
+            {/* Hero Quick Word Lookup */}
+            <HomeWordLookup />
 
             {/* Hero Today Card */}
             <section

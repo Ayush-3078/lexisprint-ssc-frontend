@@ -127,3 +127,14 @@
 [1202/222013.987:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=10
 [1202/222014.086:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=20
 [1202/222014.187:WARNING:services\audio\sync_reader.cc:187] SyncReader::Read timed out, audio glitch count=30
+[1204/115300.084:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1204/115300.282:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1204/115301.785:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1204/115316.248:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1204/115316.286:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1204/115316.908:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1204/115321.267:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1204/115331.277:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1204/115429.769:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1204/115429.808:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1204/115431.131:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
